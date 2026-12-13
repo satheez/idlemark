@@ -1,0 +1,205 @@
+<p align="center">
+  <img src="Resources/AppIcon.png" width="128" height="128" alt="Idlemark icon">
+</p>
+
+<h1 align="center">Idlemark</h1>
+
+<p align="center">
+  See what's using your Mac's memory and storage, and get it back.<br>
+  Finds apps you've stopped using, helpers left running in the background, and caches you can safely clear.<br>
+  Free, small and private: no account, no tracking, no internet connection needed.
+</p>
+
+<p align="center">
+  <a href="https://github.com/satheez/idlemark/releases/latest"><img src="https://img.shields.io/github/v/release/satheez/idlemark?label=download" alt="Latest release"></a>
+  <a href="https://github.com/satheez/idlemark/actions/workflows/ci.yml"><img src="https://github.com/satheez/idlemark/actions/workflows/ci.yml/badge.svg" alt="Build"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Apple%20silicon%20%26%20Intel-universal-555" alt="Apple silicon and Intel">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-green" alt="MIT licence"></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/memory-dark.png" width="860" alt="Idlemark's Memory screen: a usage ring, live graphs of memory, swap and CPU, and every app with its memory, CPU and disk use">
+</p>
+
+<p align="center"><sub>The screenshots show made-up sample data.</sub></p>
+
+## Why Idlemark
+
+Activity Monitor lists hundreds of processes and leaves you to work out what they are. When your Mac slows down, you want three answers: is memory actually short, what is using it, and what can go without losing anything? Idlemark answers those on one screen.
+
+- **A plain answer first.** Memory is fine, getting tight, or running low, based on macOS's own memory pressure reading rather than a misleading "percent free".
+- **One row per app.** Chrome's 40 helper processes show as one row called Google Chrome. Ten copies of the same background script show as one row marked `×10`.
+- **Finds what you aren't using.** Apps you haven't touched for a while, and helpers that editors and AI tools left running after they closed.
+- **Frees memory without guessing.** One list, one button. You see how much each line gives back and what happened to it.
+- **Clears space safely.** Caches, logs and old installers, with clear rules about what is never touched.
+- **Light on your Mac.** Readings come straight from the kernel. Hidden, Idlemark checks twice a minute and does almost nothing else.
+
+## Features
+
+### Memory
+
+- Live usage ring and one-minute graphs of memory, swap and CPU.
+- Memory split the way macOS sees it: apps, system, compressed, cached and free.
+- Every app and background process with memory, CPU and disk use. Click a column to sort, or a row to see its processes.
+- Filters for all, apps, idle and background, plus search.
+- **Free Up Memory:** left-behind helpers and idle apps start ticked, and the button shows the total. You can also tick quieter apps, restart a large app that has grown over time, or ask open apps to drop caches they can rebuild. Swap is measured before and after.
+- Quit, restart or force quit from a right-click. Apps with unsaved work can ask you to save first.
+- **Never Suggest Quitting** keeps an app off the idle list for good.
+
+### Storage
+
+- How much space is free, and what the rest is used by.
+- **Clean Up:** app caches, developer caches (Xcode, npm, Homebrew and more), logs, and installers in Downloads. Select everything, one group, or only what's suggested.
+- **Folders:** your home folder and Applications, largest first. Click a folder to go into it.
+- **Large Files:** everything over 100 MB in your home folder.
+- Files and folders you remove go to the Trash, so you can put them back.
+
+### Everywhere
+
+- Menu bar panel with memory in use, CPU and the five largest apps.
+- Optional notification when memory runs low.
+- Light and dark mode. Reduce Motion turns animation off.
+- Opens at login if you want, straight into the menu bar.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/free-up-dark.png" alt="The Free Up Memory panel, with left-behind helpers and idle apps ticked"><br><sub>Free Up Memory: what each line gives back</sub></td>
+    <td width="50%"><img src="docs/images/idle-light.png" alt="The idle list in light mode, with checkboxes"><br><sub>Apps you haven't used for a while</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/storage-cleanup-light.png" alt="The Storage Clean Up list: app caches, developer caches, logs and installers"><br><sub>Clean Up, grouped and sized</sub></td>
+    <td><img src="docs/images/storage-folders-dark.png" alt="The Folders view, showing the largest folders in the home folder"><br><sub>What takes up space, folder by folder</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/storage-files-dark.png" alt="The Large Files list"><br><sub>Every file over 100 MB</sub></td>
+    <td align="center"><img src="docs/images/menu-bar-dark.png" width="300" alt="The menu bar panel"><br><sub>The menu bar panel</sub></td>
+  </tr>
+</table>
+
+## Install
+
+Download the latest version from the [Releases page](https://github.com/satheez/idlemark/releases/latest).
+
+Needs **macOS 14 Sonoma or later**. Works on Apple silicon and Intel Macs.
+
+1. Download `Idlemark-<version>-mac.zip` and double-click it to unzip.
+2. Drag **Idlemark** into your **Applications** folder.
+3. Open Idlemark. macOS says it can't check the app for malicious software. Click **Done**.
+4. Open **System Settings → Privacy & Security**, scroll down to the message about Idlemark, and click **Open Anyway**. Confirm with your password or Touch ID. (On macOS 14 you can instead Control-click the app and choose **Open**.)
+
+Idlemark isn't signed with a paid Apple certificate, which is why step 4 is needed. The full source code is here, so you can also build it yourself.
+
+If step 4 doesn't show **Open Anyway**, remove the download warning in Terminal instead:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Idlemark.app
+```
+
+### Checking the download
+
+Each release includes `SHA256SUMS.txt`. To compare, run `shasum -a 256 Idlemark-*.zip` in Terminal.
+
+## Getting started
+
+- **Memory** opens first. The header tells you whether memory is short. The list below shows what is using it, largest first.
+- Leave Idlemark open, or turn on **Settings → Open at login**. It needs to watch for a while before it can tell which apps are idle: 30 minutes by default.
+- Click **Free Up Memory** when your Mac feels slow. Untick anything you want to keep, then click the button.
+- Open **Storage** to see free space. **Clean Up** lists caches straight away. **Folders** and **Large Files** measure your disk when you ask. macOS asks before Idlemark can look in Desktop, Documents and Downloads. For a complete picture, allow **Full Disk Access** in System Settings.
+- **⌘1** and **⌘2** switch between Memory and Storage. **⌘,** opens Settings.
+
+## Privacy
+
+Idlemark reads process and disk information on your Mac and keeps it there. It has no account, no analytics and no update checks, and it makes no network connections. It never needs an administrator password, except for the optional "ask open apps to release memory" step, where macOS asks in its own window.
+
+## How it works
+
+### Idle apps
+
+An app is idle when, for the whole idle time (30 minutes unless changed in Settings):
+
+- it hasn't been in front,
+- it averaged under 3% of one CPU core and 500 KB/s of disk writes (per copy, for repeated helpers), and
+- it hasn't asked macOS to stay awake, which players, calls and many downloads do.
+
+Disk reads don't count, because when memory is short even an idle app's memory is read back from swap. Time asleep doesn't count either. The timer starts when Idlemark opens, so leave it running.
+
+### Left-behind helpers
+
+Editors and AI tools start helper processes and sometimes close without stopping them. macOS then takes the helper over, so its parent becomes process 1. Idlemark treats a helper as left behind if two or more copies of the same script are in that state, or if it's an `npm exec` helper. Copies that something open still owns are left alone. Stopping a helper also stops what it started. If one ignores the request for three seconds, it's force-stopped.
+
+### What starts ticked
+
+Idle apps and quiet left-behind helpers start ticked. Other background processes don't, and neither do apps with other programs running inside them, such as a terminal with a dev server. Finder and macOS's own processes are never suggested.
+
+### Asking apps to release memory
+
+This is optional and the gain is usually small. It runs Apple's `memory_pressure` tool in simulate mode for six seconds. It announces the "warning" level, and well-behaved apps drop caches they can make again. macOS asks for an administrator password in its own window, which Idlemark can't see. Idlemark then measures what was released, which may be little if memory was already tight. The "critical" level is never used, because browsers can answer it by unloading tabs.
+
+### What cleaning deletes
+
+`Sources/IdlemarkCore/Cleanup.swift` lists every place Idlemark may clean. The path is checked again just before deleting, and links are never followed.
+
+- Caches and logs are deleted for good. Installers, files and folders go to the Trash.
+- Caches of open apps are skipped, and so are caches a program is running from.
+- uv's cache is never edited, because uv's documentation says only uv should. Idlemark shows its size and the command to clean it.
+- macOS's own caches are left alone, and so are JetBrains and Android Studio caches, because they hold Local History.
+- Caches that are costly to replace, such as Playwright browsers, Gradle and everything in `~/.cache`, start unticked.
+- App data in `~/Library`, hidden folders, and the insides of packages such as a Photos library can't be moved to the Trash from Idlemark.
+
+### Staying light
+
+While its window or panel is visible, Idlemark reads the whole-Mac figures every second, which takes microseconds, and the full list every 3 seconds. Only rows that changed are drawn again, and nothing animates unless a value changes. Reduce Motion in System Settings turns animation off. When hidden, covered or minimized, it checks every 30 seconds and skips macOS's own processes. Storage is measured only when you open that section.
+
+## Limits
+
+- Memory for macOS's own processes comes from `ps` and can differ from Activity Monitor. Disk traffic isn't available for them.
+- Network and GPU use per app aren't shown.
+- Without Full Disk Access, some folders can't be measured.
+- Files that share storage on disk (APFS clones) are counted once each, so folder sizes can add up to more than is really used.
+- It can't go on the Mac App Store, because sandboxed apps can't see other apps' memory.
+
+## Build from source
+
+Needs macOS 14 or later and Xcode 15.3 or later.
+
+```bash
+git clone https://github.com/satheez/idlemark.git
+cd idlemark
+./scripts/build-app.sh --install    # builds Idlemark.app and copies it to /Applications
+```
+
+Other commands:
+
+```bash
+swift test                           # unit tests for the core logic
+./scripts/build-app.sh --universal   # Apple silicon + Intel
+./scripts/build-app.sh --zip         # also zip it into dist/
+open Package.swift                   # develop in Xcode
+```
+
+To change the icon, edit `Resources/Logo.svg` and run `./scripts/make-icon.py` (needs `brew install librsvg`).
+
+Every push is built and tested on GitHub. The build also starts Idlemark with sample data and renders the README screenshots; run **Update screenshots** in the Actions tab to copy them into `docs/images`. Pushing a tag such as `v1.0.0` builds the release and creates a draft with the zip file and checksums.
+
+### Project layout
+
+```
+Sources/IdlemarkCore       grouping, idle rules, naming, scanning, cleanup rules (unit-tested)
+Sources/Idlemark/Engine    kernel readings, sampling loop, quitting, storage state
+Sources/Idlemark/Views     window, lists, Free Up Memory, menu bar panel, settings
+Sources/Idlemark/Support   screenshot tour with sample data
+Resources                  Info.plist, logo, icon
+scripts                    build-app.sh, make-icon.py
+.github/workflows          build, release and screenshot workflows
+```
+
+## Contributing
+
+Bug reports and ideas are welcome in [Issues](https://github.com/satheez/idlemark/issues). For a security problem, see [SECURITY.md](SECURITY.md).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

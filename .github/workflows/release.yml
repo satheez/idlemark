@@ -1,0 +1,79 @@
+name: Release
+
+# Push a tag such as v1.0.0 (or run this by hand) to build the app and create a draft release.
+# Check the draft on GitHub, then publish it.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number, for example 1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version number
+        id: v
+        env:
+          INPUT: ${{ github.event.inputs.version }}
+          REF: ${{ github.ref_name }}
+        run: |
+          v="${INPUT:-$REF}"
+          v="${v#v}"
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$v' is not a version number like 1.0.0"; exit 1
+          fi
+          echo "number=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests
+        run: swift test
+
+      - name: Build for Apple silicon and Intel
+        env:
+          SIGN_IDENTITY: "-"
+          IDLEMARK_VERSION: ${{ steps.v.outputs.number }}
+        run: |
+          bash scripts/build-app.sh --universal --zip
+          lipo -info build/Idlemark.app/Contents/MacOS/Idlemark
+
+      - name: Checksums
+        working-directory: dist
+        run: shasum -a 256 *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ steps.v.outputs.number }}
+        run: |
+          awk -v v="$VERSION" '
+            /^## / { if (found) exit; if (index($0, "## " v " ") == 1 || $0 == "## " v) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          cat >> notes.md <<NOTES
+
+          ### Download
+
+          \`Idlemark-$VERSION-mac.zip\`: for Apple silicon and Intel Macs, macOS 14 Sonoma or later.
+
+          Idlemark isn't signed with a paid Apple certificate, so macOS warns the first time you open it. See [Install](https://github.com/satheez/idlemark#install) for the steps.
+          NOTES
+          sed -i '' 's/^          //' notes.md
+          cat notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.number }}
+          name: Idlemark ${{ steps.v.outputs.number }}
+          draft: true
+          body_path: notes.md
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
