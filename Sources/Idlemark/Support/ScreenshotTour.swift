@@ -330,8 +330,9 @@ private enum DemoData {
             StorageNode(path: home + "/" + name, isFolder: true, size: size)
         }
         let homeNode = StorageNode(path: home, name: "Home", isFolder: true, size: 324 * gb, children: [
-            folder("Library", 96 * gb), folder("Movies", 64 * gb), folder("Documents", 52 * gb),
-            folder("Developer", 41 * gb), folder("Pictures", 28 * gb), folder("Downloads", 18 * gb),
+            // Only folders every Mac has, so each one shows its real Finder icon.
+            folder("Library", 96 * gb), folder("Documents", 93 * gb), folder("Movies", 64 * gb),
+            folder("Pictures", 28 * gb), folder("Downloads", 18 * gb),
             folder("Music", 9 * gb), folder("Desktop", 2 * gb + 100 * mb),
         ])
         let apps = StorageNode(path: "/Applications", isFolder: true, size: 38 * gb)
