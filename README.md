@@ -182,7 +182,7 @@ open Package.swift                   # develop in Xcode
 
 To change the icon, edit `Resources/Logo.svg` and run `./scripts/make-icon.py` (needs `brew install librsvg`).
 
-Every push is built and tested on GitHub. The build also starts Idlemark with sample data and renders the README screenshots; run **Update screenshots** in the Actions tab to copy them into `docs/images`. Pushing a tag such as `v1.0.0` builds the release and creates a draft with the zip file and checksums.
+Every push is built and tested on GitHub. The build also starts Idlemark with sample data and renders the README screenshots; run **Update screenshots** in the Actions tab to put them on the `update-screenshots` branch, then merge it with a pull request. `main` is protected: every change goes through a pull request that has passed the build. Pushing a tag such as `v1.0.0` builds the release and creates a draft with the zip file and checksums.
 
 ### Project layout
 
