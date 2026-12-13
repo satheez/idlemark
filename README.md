@@ -75,7 +75,10 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
   </tr>
   <tr>
     <td><img src="docs/images/storage-files-dark.png" alt="The Large Files list"><br><sub>Every file over 100 MB</sub></td>
-    <td align="center"><img src="docs/images/menu-bar-dark.png" width="300" alt="The menu bar panel"><br><sub>The menu bar panel</sub></td>
+    <td align="center"><img src="docs/images/settings-light.png" width="380" alt="Idlemark settings: login, update interval, menu bar, idle time and apps never to suggest"><br><sub>Settings, grouped by topic</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/images/menu-bar-dark.png" width="300" alt="The menu bar panel: memory status, the five largest apps and a Free Up Memory button"><br><sub>The menu bar panel</sub></td>
   </tr>
 </table>
 
