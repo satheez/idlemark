@@ -2,6 +2,26 @@
 
 All notable changes to Idlemark. Versions follow [semantic versioning](https://semver.org).
 
+## 1.1.0 – 2026-12-22
+
+### Memory
+
+- A round Free Up button on the right of the window. Its ring shows memory in use, and the button shows what Free Up would give back. **⇧⌘F** opens it from the menu.
+- Every row has a labelled Quit or Stop button that's easy to hit. Idle apps and left-behind helpers are highlighted.
+
+### Menu bar
+
+- Menu bar stats: memory, CPU, GPU, network, disk activity, storage, swap and battery.
+- Each can be switched on, dragged into order, and shown as text, a ring, a bar or a graph, with its own value, label and color.
+- Separate items or one item, update interval, text size, and what a click does: show the panel, open Free Up or open the window.
+- Only figures that are shown are read, so hidden ones cost nothing.
+- The menu bar panel has the same round Free Up button.
+
+### Settings
+
+- A new Settings window with a sidebar: General, Menu Bar, Memory, Storage, Notifications and About.
+- New options: appearance, a Free Up shortcut that works from any app (**⌃⌥⌘F**, off unless switched on), how often to check while hidden, and the size limit for Large Files.
+
 ## 1.0.0 – 2026-12-13
 
 The first public release.

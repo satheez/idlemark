@@ -13,13 +13,14 @@ enum ScreenshotTour {
     }
 
     private static var log = ""
-    private static let windowSize = NSSize(width: 860, height: 780)
+    private static let windowSize = NSSize(width: 880, height: 780)
 
     static func run(into folder: URL) async {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         note("Screenshots into \(folder.path)", folder)
         let monitor = Monitor.shared
         DemoData.load()
+        MenuBarStats.shared.showDemo()
 
         guard let window = await mainWindow() else {
             note("The main window never appeared", folder)
@@ -68,15 +69,25 @@ enum ScreenshotTour {
         await capture(panel, as: "menu-bar-dark.png", in: folder)
         panel.orderOut(nil)
 
-        // Settings, light.
-        NSApp.appearance = NSAppearance(named: .aqua)
+        // The menu bar items, as they sit in the menu bar.
+        let strip = stripPanel()
+        strip.center()
+        strip.orderFrontRegardless()
+        await capture(strip, as: "menu-bar-items-dark.png", in: folder)
+        strip.orderOut(nil)
+
+        // Settings: Menu Bar, dark, then General, light.
         let hosting = NSHostingController(rootView: SettingsView())
         hosting.sceneBridgingOptions = [.all]
         let settings = NSWindow(contentViewController: hosting)
-        settings.styleMask = [.titled, .closable]
+        settings.styleMask = [.titled, .closable, .fullSizeContentView]
         settings.title = "Settings"
         settings.center()
         settings.makeKeyAndOrderFront(nil)
+        SettingsState.shared.page = .menuBar
+        await capture(settings, as: "settings-menu-bar-dark.png", in: folder)
+        NSApp.appearance = NSAppearance(named: .aqua)
+        SettingsState.shared.page = .general
         await capture(settings, as: "settings-light.png", in: folder)
         settings.orderOut(nil)
 
@@ -103,6 +114,32 @@ enum ScreenshotTour {
         effect.state = .active
         effect.wantsLayer = true
         effect.layer?.cornerRadius = 12
+        effect.layer?.masksToBounds = true
+        effect.addSubview(content)
+        let panel = NSPanel(
+            contentRect: content.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.contentView = effect
+        return panel
+    }
+
+    /// The menu bar figures on a strip of menu bar material.
+    private static func stripPanel() -> NSPanel {
+        let layout = MenuBarStats.shared.layout
+        let content = NSHostingView(rootView: HStack(spacing: 16) {
+            ForEach(layout.enabled) { StatItemView(stat: $0, textSize: layout.textSize) }
+            Text("Tue 11:40").font(.system(size: 13, weight: .medium))
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 30))
+        content.frame.size = content.fittingSize
+        let effect = NSVisualEffectView(frame: content.frame)
+        effect.material = .menu
+        effect.state = .active
+        effect.wantsLayer = true
+        effect.layer?.cornerRadius = 8
         effect.layer?.masksToBounds = true
         effect.addSubview(content)
         let panel = NSPanel(

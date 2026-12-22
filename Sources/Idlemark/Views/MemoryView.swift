@@ -68,9 +68,8 @@ private struct MemoryHeader: View {
     var body: some View {
         let memory = monitor.memory
         let history = monitor.history
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
-                GaugeRing(fraction: memory.usedFraction, color: memory.pressure.color)
+        HStack(alignment: .center, spacing: 20) {
+            VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Image(systemName: memory.pressure.symbol)
@@ -84,28 +83,27 @@ private struct MemoryHeader: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .animation(Motion.smooth, value: memory.pressure)
-                Spacer(minLength: 16)
-                Button { monitor.showsFreeUp = true } label: {
-                    Label("Free Up Memory", systemImage: "bolt.fill")
+                MemoryBar(memory: memory).card()
+                HStack(spacing: 10) {
+                    StatTile(
+                        label: "In use",
+                        value: "\(Format.bytes(memory.used)) of \(Format.installed(memory.total))",
+                        history: history.memory, color: Palette.apps,
+                        help: "Apps, macOS and compressed memory together.")
+                    StatTile(
+                        label: "Swapped to disk", value: Format.bytes(memory.swapUsed),
+                        history: swapShares(history.swap, total: memory.total), color: Palette.system,
+                        help: "Memory that didn't fit and was moved to the disk, which is much slower.")
+                    StatTile(
+                        label: "CPU", value: "\(Int((monitor.cpu * 100).rounded()))%",
+                        history: history.cpu, color: Palette.compressed,
+                        help: "Share of all processor cores in use.")
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
             }
-            MemoryBar(memory: memory).card()
-            HStack(spacing: 10) {
-                StatTile(
-                    label: "Memory in use",
-                    value: "\(Format.bytes(memory.used)) of \(Format.installed(memory.total))",
-                    history: history.memory, color: Palette.apps,
-                    help: "Apps, macOS and compressed memory together.")
-                StatTile(
-                    label: "Swapped to disk", value: Format.bytes(memory.swapUsed),
-                    history: swapShares(history.swap, total: memory.total), color: Palette.system,
-                    help: "Memory that didn't fit and was moved to the disk, which is much slower.")
-                StatTile(
-                    label: "CPU", value: "\(Int((monitor.cpu * 100).rounded()))%",
-                    history: history.cpu, color: Palette.compressed,
-                    help: "Share of all processor cores in use.")
+            FreeUpButton(
+                fraction: memory.usedFraction, color: memory.pressure.color, ready: monitor.readyToFree, size: 176
+            ) {
+                monitor.showsFreeUp = true
             }
         }
         .padding(16)
