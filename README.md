@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/memory-dark.png" width="860" alt="Idlemark's Memory screen: a usage ring, live graphs of memory, swap and CPU, and every app with its memory, CPU and disk use">
+  <img src="docs/images/memory-dark.png" width="860" alt="Idlemark's Memory screen: the round Free Up button, live graphs of memory, swap and CPU, and every app with its memory, CPU and disk use and a Quit button">
 </p>
 
 <p align="center"><sub>The screenshots show made-up sample data.</sub></p>
@@ -39,12 +39,13 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
 
 ### Memory
 
-- Live usage ring and one-minute graphs of memory, swap and CPU.
+- A round **Free Up** button that shows memory in use and what Free Up would give back. **⇧⌘F** opens it.
+- One-minute graphs of memory, swap and CPU.
 - Memory split the way macOS sees it: apps, system, compressed, cached and free.
 - Every app and background process with memory, CPU and disk use. Click a column to sort, or a row to see its processes.
 - Filters for all, apps, idle and background, plus search.
 - **Free Up Memory:** left-behind helpers and idle apps start ticked, and the button shows the total. You can also tick quieter apps, restart a large app that has grown over time, or ask open apps to drop caches they can rebuild. Swap is measured before and after.
-- Quit, restart or force quit from a right-click. Apps with unsaved work can ask you to save first.
+- A Quit or Stop button on every row, plus restart and force quit from a right-click. Apps with unsaved work can ask you to save first.
 - **Never Suggest Quitting** keeps an app off the idle list for good.
 
 ### Storage
@@ -52,13 +53,21 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
 - How much space is free, and what the rest is used by.
 - **Clean Up:** app caches, developer caches (Xcode, npm, Homebrew and more), logs, and installers in Downloads. Select everything, one group, or only what's suggested.
 - **Folders:** your home folder and Applications, largest first. Click a folder to go into it.
-- **Large Files:** everything over 100 MB in your home folder.
+- **Large Files:** everything over 100 MB in your home folder, or over a larger size you choose in Settings.
 - Files and folders you remove go to the Trash, so you can put them back.
+
+### Menu bar
+
+- Stats in the menu bar, like [Stats](https://github.com/exelban/stats): memory, CPU, GPU, network, disk activity, storage, swap and battery.
+- Switch each on or off, drag them into order, and show each as text, a ring, a bar or a graph, with its own value, label and color.
+- Separate items or one item, update interval, text size, and what a click does.
+- Only figures that are shown are read.
+- A panel with memory status, the round Free Up button and the five largest apps.
 
 ### Everywhere
 
-- Menu bar panel with memory in use, CPU and the five largest apps.
-- Optional notification when memory runs low.
+- Settings with a sidebar: General, Menu Bar, Memory, Storage, Notifications and About.
+- Optional notification when memory runs low, and an optional Free Up shortcut (**⌃⌥⌘F**) that works from any app.
 - Light and dark mode. Reduce Motion turns animation off.
 - Opens at login if you want, straight into the menu bar.
 
@@ -75,10 +84,14 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
   </tr>
   <tr>
     <td><img src="docs/images/storage-files-dark.png" alt="The Large Files list"><br><sub>Every file over 100 MB</sub></td>
-    <td align="center"><img src="docs/images/settings-light.png" width="380" alt="Idlemark settings: login, update interval, menu bar, idle time and apps never to suggest"><br><sub>Settings, grouped by topic</sub></td>
+    <td align="center"><img src="docs/images/settings-light.png" width="380" alt="Idlemark settings, General page: startup, appearance, shortcuts and updates, with a sidebar of pages"><br><sub>Settings, one page per topic</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/images/menu-bar-dark.png" width="300" alt="The menu bar panel: memory status, the five largest apps and a Free Up Memory button"><br><sub>The menu bar panel</sub></td>
+    <td><img src="docs/images/settings-menu-bar-dark.png" alt="Settings, Menu Bar page: a preview, the list of stats with switches, and style, value, label and color for the selected one"><br><sub>Choose what shows in the menu bar</sub></td>
+    <td align="center"><img src="docs/images/menu-bar-dark.png" width="300" alt="The menu bar panel: memory status, the round Free Up button and the five largest apps"><br><sub>The menu bar panel</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/images/menu-bar-items-dark.png" width="436" alt="Menu bar items: memory as a ring, CPU as a graph, network up and down, and free storage"><br><sub>Stats in the menu bar</sub></td>
   </tr>
 </table>
 
@@ -111,7 +124,8 @@ Each release includes `SHA256SUMS.txt`. To compare, run `shasum -a 256 Idlemark-
 - Leave Idlemark open, or turn on **Settings → Open at login**. It needs to watch for a while before it can tell which apps are idle: 30 minutes by default.
 - Click **Free Up Memory** when your Mac feels slow. Untick anything you want to keep, then click the button.
 - Open **Storage** to see free space. **Clean Up** lists caches straight away. **Folders** and **Large Files** measure your disk when you ask. macOS asks before Idlemark can look in Desktop, Documents and Downloads. For a complete picture, allow **Full Disk Access** in System Settings.
-- **⌘1** and **⌘2** switch between Memory and Storage. **⌘,** opens Settings.
+- **⌘1** and **⌘2** switch between Memory and Storage. **⇧⌘F** opens Free Up Memory. **⌘,** opens Settings.
+- To choose what shows in the menu bar, open **Settings → Menu Bar**.
 
 ## Privacy
 
@@ -154,7 +168,7 @@ This is optional and the gain is usually small. It runs Apple's `memory_pressure
 
 ### Staying light
 
-While its window or panel is visible, Idlemark reads the whole-Mac figures every second, which takes microseconds, and the full list every 3 seconds. Only rows that changed are drawn again, and nothing animates unless a value changes. Reduce Motion in System Settings turns animation off. When hidden, covered or minimized, it checks every 30 seconds and skips macOS's own processes. Storage is measured only when you open that section.
+While its window or panel is visible, Idlemark reads the whole-Mac figures every second, which takes microseconds, and the full list every 3 seconds. Only rows that changed are drawn again, and nothing animates unless a value changes. Reduce Motion in System Settings turns animation off. When hidden, covered or minimized, it checks every 30 seconds (adjustable) and skips macOS's own processes. Storage is measured only when you open that section. The menu bar reads only the figures you've switched on, at the interval you choose.
 
 ## Limits
 

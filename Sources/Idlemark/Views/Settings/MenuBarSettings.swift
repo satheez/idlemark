@@ -17,7 +17,7 @@ struct MenuBarSettings: View {
             preview
             options
             HStack(alignment: .top, spacing: 14) {
-                statList.frame(width: 270)
+                statList.frame(width: 250)
                 editor
             }
             .frame(maxHeight: .infinity)
@@ -59,28 +59,31 @@ struct MenuBarSettings: View {
 
     private var options: some View {
         @Bindable var model = MenuBarStats.shared
-        return HStack(spacing: 18) {
-            Picker("Show as", selection: $model.layout.grouping) {
-                Text("Separate items").tag(MenuBarLayout.Grouping.separate)
-                Text("One item").tag(MenuBarLayout.Grouping.combined)
-            }
-            .fixedSize()
-            Picker("Update every", selection: $model.layout.seconds) {
-                ForEach(MenuBarLayout.intervals, id: \.self) { seconds in
-                    Text(seconds == 1 ? "1 second" : "\(seconds) seconds").tag(seconds)
+        return Grid(alignment: .leading, horizontalSpacing: 28, verticalSpacing: 10) {
+            GridRow {
+                Picker("Show as", selection: $model.layout.grouping) {
+                    Text("Separate items").tag(MenuBarLayout.Grouping.separate)
+                    Text("One item").tag(MenuBarLayout.Grouping.combined)
                 }
+                .fixedSize()
+                Picker("Text size", selection: $model.layout.textSize) {
+                    Text("Regular").tag(MenuBarLayout.TextSize.regular)
+                    Text("Small").tag(MenuBarLayout.TextSize.small)
+                }
+                .fixedSize()
             }
-            .fixedSize()
-            Picker("Text size", selection: $model.layout.textSize) {
-                Text("Regular").tag(MenuBarLayout.TextSize.regular)
-                Text("Small").tag(MenuBarLayout.TextSize.small)
+            GridRow {
+                Picker("Update every", selection: $model.layout.seconds) {
+                    ForEach(MenuBarLayout.intervals, id: \.self) { seconds in
+                        Text(seconds == 1 ? "1 second" : "\(seconds) seconds").tag(seconds)
+                    }
+                }
+                .fixedSize()
+                Picker("When clicked", selection: $model.layout.click) {
+                    ForEach(MenuBarLayout.ClickAction.allCases) { Text($0.title).tag($0) }
+                }
+                .fixedSize()
             }
-            .fixedSize()
-            Spacer(minLength: 0)
-            Picker("When clicked", selection: $model.layout.click) {
-                ForEach(MenuBarLayout.ClickAction.allCases) { Text($0.title).tag($0) }
-            }
-            .fixedSize()
         }
         .disabled(!showMenuBar)
     }

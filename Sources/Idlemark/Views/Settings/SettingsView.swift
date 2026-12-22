@@ -54,7 +54,7 @@ struct SettingsView: View {
     @Bindable private var state = SettingsState.shared
 
     var body: some View {
-        NavigationSplitView {
+        HStack(spacing: 0) {
             List(SettingsPage.allCases, selection: Binding(
                 get: { state.page },
                 set: { if let page = $0 { state.page = page } }
@@ -66,9 +66,9 @@ struct SettingsView: View {
                 }
                 .tag(page)
             }
-            .navigationSplitViewColumnWidth(190)
-            .toolbar(removing: .sidebarToggle)
-        } detail: {
+            .listStyle(.sidebar)
+            .frame(width: 200)
+            Divider()
             Group {
                 switch state.page {
                 case .general: GeneralSettings()
@@ -79,9 +79,10 @@ struct SettingsView: View {
                 case .about: AboutSettings()
                 }
             }
-            .navigationTitle(state.page.title)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(width: 820, height: 600)
+        .navigationTitle(state.page.title)
+        .frame(width: 880, height: 620)
         .background(VisibilityReporter(name: "settings"))
         .onAppear {
             NSApp.setActivationPolicy(.regular)
