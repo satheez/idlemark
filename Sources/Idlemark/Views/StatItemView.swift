@@ -41,81 +41,118 @@ extension StatLevel {
     }
 }
 
-/// One figure as it sits in the menu bar.
+/// One figure as it sits in the menu bar: a small label on top and a light number underneath, like the
+/// figures macOS itself shows. Rates show two lines, marked with a red dot for up and a blue one for down.
 @MainActor
 struct StatItemView: View {
     let stat: StatConfig
     var textSize = MenuBarLayout.TextSize.regular
     private var stats: MenuBarStats { .shared }
 
+    private var valueSize: CGFloat { textSize == .small ? 10 : 11.5 }
+    private static let labelSize: CGFloat = 7
+    private static let pairSize: CGFloat = 9
+
     var body: some View {
         let readings = stats.readings
         let lines = StatText.lines(stat, readings)
         let level = StatText.level(stat.kind, readings)
         HStack(spacing: 4) {
-            label
+            if stat.label == .icon {
+                Image(systemName: stat.kind.symbol).font(.system(size: valueSize))
+            }
             switch stat.style {
             case .text:
-                text(lines, level: level)
+                titled { value(lines, level: level) }
             case .ring:
                 ring(fraction(readings), level: level)
-                text(lines, level: level)
+                titled { value(lines, level: level) }
             case .bar:
-                bar(fraction(readings), level: level)
+                titled { bar(fraction(readings), level: level) }
             case .graph:
-                Sparkline(values: stats.graph(of: stat.kind), color: graphicColor(level), fixedLength: MenuBarStats.historyLength)
-                    .frame(width: 34, height: 14)
+                titled {
+                    Sparkline(
+                        values: stats.graph(of: stat.kind), color: graphicColor(level),
+                        fixedLength: MenuBarStats.historyLength
+                    )
+                    .frame(width: 34, height: stat.label == .text ? 10 : 14)
+                }
             }
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(stat.kind.title) \(lines.joined(separator: ", "))")
+        .accessibilityLabel("\(stat.kind.title) \(spoken(lines))")
     }
 
     private func fraction(_ readings: StatReadings) -> Double {
         StatText.fraction(stat.kind, readings, peak: stats.peak(of: stat.kind))
     }
 
+    /// With a text label, the label sits above the figure; otherwise the figure stands alone.
     @ViewBuilder
-    private var label: some View {
-        switch stat.label {
-        case .icon:
-            Image(systemName: stat.kind.symbol)
-                .font(.system(size: textSize == .small ? 10 : 12, weight: .medium))
-        case .text:
-            Text(stat.kind.shortLabel)
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(.secondary)
-        case .none:
-            EmptyView()
+    private func titled<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        if stat.label == .text {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(stat.kind.shortLabel)
+                    .font(.system(size: Self.labelSize, weight: .medium))
+                    .tracking(0.3)
+                content()
+            }
+        } else {
+            content()
         }
     }
 
+    /// Each line sits over invisible copies of its widest possible value, so the item keeps one width and
+    /// nothing beside it in the menu bar moves as the figure changes.
     @ViewBuilder
-    private func text(_ lines: [String], level: StatLevel) -> some View {
+    private func value(_ lines: [String], level: StatLevel) -> some View {
         let color = textColor(level)
+        let widest = StatText.widest(stat)
         if lines.count > 1 {
-            VStack(alignment: .leading, spacing: -1) {
-                ForEach(lines, id: \.self) { Text($0) }
+            VStack(alignment: .trailing, spacing: -1) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                    HStack(spacing: 4) {
+                        Circle().fill(index == 0 ? Self.upColor : Palette.apps).frame(width: 5, height: 5)
+                        reserved(line, templates: index < widest.count ? widest[index] : [])
+                    }
+                }
             }
-            .font(.system(size: 9, weight: .semibold).monospacedDigit())
+            .font(.system(size: Self.pairSize).monospacedDigit())
             .foregroundStyle(color)
         } else {
-            Text(lines.first ?? "")
-                .font(.system(size: textSize == .small ? 10 : 12, weight: .semibold).monospacedDigit())
+            reserved(lines.first ?? "", templates: widest.first ?? [])
+                .font(.system(size: stat.label == .text ? valueSize : valueSize + 0.5).monospacedDigit())
                 .foregroundStyle(color)
         }
     }
 
+    private static let upColor = Color(red: 1.0, green: 0.37, blue: 0.34)
+
+    private func reserved(_ line: String, templates: [String]) -> some View {
+        ZStack(alignment: .trailing) {
+            ForEach(templates, id: \.self) { Text($0).hidden() }
+            Text(line)
+        }
+        .lineLimit(1)
+        .fixedSize()
+    }
+
+    private func spoken(_ lines: [String]) -> String {
+        guard lines.count == 2 else { return lines.joined(separator: ", ") }
+        let names = stat.kind == .network ? ("up", "down") : ("write", "read")
+        return "\(names.0) \(lines[0]), \(names.1) \(lines[1])"
+    }
+
     private func ring(_ fraction: Double, level: StatLevel) -> some View {
         ZStack {
-            Circle().stroke(Color.primary.opacity(0.22), lineWidth: 2.4)
+            Circle().stroke(Color.primary.opacity(0.22), lineWidth: 2.2)
             Circle()
                 .trim(from: 0, to: fraction)
-                .stroke(graphicColor(level), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                .stroke(graphicColor(level), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
-        .frame(width: 12, height: 12)
+        .frame(width: 13, height: 13)
     }
 
     private func bar(_ fraction: Double, level: StatLevel) -> some View {
@@ -123,7 +160,8 @@ struct StatItemView: View {
             Capsule().fill(Color.primary.opacity(0.22))
             Capsule().fill(graphicColor(level)).frame(width: max(3, 32 * fraction))
         }
-        .frame(width: 32, height: 6)
+        .frame(width: 32, height: 5)
+        .padding(.vertical, stat.label == .text ? 2 : 0)
     }
 
     private func graphicColor(_ level: StatLevel) -> Color {

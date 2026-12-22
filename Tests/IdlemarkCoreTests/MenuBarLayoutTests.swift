@@ -64,7 +64,7 @@ final class MenuBarLayoutTests: XCTestCase {
         r.battery = nil
         XCTAssertEqual(StatText.lines(StatConfig(kind: .memory), r), ["69%"])
         XCTAssertEqual(StatText.lines(StatConfig(kind: .memory, value: .freeAmount), r), ["5.0 GB"])
-        XCTAssertEqual(StatText.lines(StatConfig(kind: .network), r), ["↑ 12 KB/s", "↓ 1.4 MB/s"])
+        XCTAssertEqual(StatText.lines(StatConfig(kind: .network), r), ["12 KB/s", "1.4 MB/s"])
         XCTAssertEqual(StatText.lines(StatConfig(kind: .battery), r), ["–"])
     }
 
@@ -86,5 +86,32 @@ final class MenuBarLayoutTests: XCTestCase {
         XCTAssertEqual(StatText.rate(0), "0 KB/s")
         XCTAssertEqual(StatText.rate(340 * 1024), "340 KB/s")
         XCTAssertEqual(StatText.rate(250 * 1024 * 1024), "250 MB/s")
+    }
+
+    /// Every line the menu bar can show has a template at least as long, so its width never grows.
+    func testWidestCoversEveryValue() {
+        var r = StatReadings()
+        r.memoryTotal = 128 << 30
+        r.memoryUsed = 99 << 30
+        r.swapUsed = 40 << 30
+        r.networkUp = 950 * 1024 * 1024
+        r.networkDown = 3 * 1024
+        r.diskRead = 2.5 * 1024 * 1024 * 1024
+        r.storageTotal = 8_000_000_000_000
+        r.storageFree = 4_500_000_000_000
+        r.cpu = 1
+        r.battery = 1
+        for kind in StatKind.allCases {
+            for value in kind.values {
+                let stat = StatConfig(kind: kind, value: value)
+                let lines = StatText.lines(stat, r)
+                let templates = StatText.widest(stat)
+                XCTAssertEqual(lines.count, templates.count, "\(kind) \(value)")
+                for (line, options) in zip(lines, templates) {
+                    let longest = options.map(\.count).max() ?? 0
+                    XCTAssertLessThanOrEqual(line.count, longest, "\(kind) \(value): \(line)")
+                }
+            }
+        }
     }
 }

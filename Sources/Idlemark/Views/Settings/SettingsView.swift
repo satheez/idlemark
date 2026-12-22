@@ -82,7 +82,7 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .navigationTitle(state.page.title)
-        .frame(width: 880, height: 620)
+        .frame(width: 980, height: 660)
         .background(VisibilityReporter(name: "settings"))
         .onAppear {
             NSApp.setActivationPolicy(.regular)

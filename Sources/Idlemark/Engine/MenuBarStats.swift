@@ -117,10 +117,11 @@ final class MenuBarStats {
         history[.diskActivity] = wave.map { (0.2 + 0.8 * abs(cos($0 / 3))) * 2.7 * 1024 * 1024 }
         history[.swap] = wave.map { _ in 0.075 }
         var layout = MenuBarLayout.standard
-        layout.update(.memory) { $0.style = .ring }
-        layout.update(.cpu) { $0.isEnabled = true; $0.style = .graph; $0.label = .text }
+        layout.move(from: IndexSet(integer: layout.stats.firstIndex { $0.kind == .storage }!), to: 0)
+        layout.update(.storage) { $0.isEnabled = true; $0.value = .usedPercent; $0.color = .plain }
+        layout.update(.memory) { $0.color = .plain }
+        layout.update(.cpu) { $0.isEnabled = true; $0.color = .plain }
         layout.update(.network) { $0.isEnabled = true; $0.label = .none }
-        layout.update(.storage) { $0.isEnabled = true; $0.label = .text }
         self.layout = layout
     }
 }
