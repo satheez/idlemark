@@ -85,7 +85,7 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
 ### Menu bar
 
 <p align="center">
-  <img src="docs/images/menu-bar-items-dark.png" width="436" alt="Menu bar items: memory as a ring, CPU as a graph, network up and down, and free storage"><br>
+  <img src="docs/images/menu-bar-items-dark.png" width="349" alt="Menu bar items: storage, memory and CPU as percentages with small labels above, and network upload and download speeds"><br>
   <sub>Stats in the menu bar, each drawn the way you choose</sub>
 </p>
 

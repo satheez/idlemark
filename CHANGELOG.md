@@ -2,6 +2,19 @@
 
 All notable changes to Idlemark. Versions follow [semantic versioning](https://semver.org).
 
+## 1.1.1 – 2026-12-22
+
+### Menu bar
+
+- Items no longer shift left and right as numbers change: each figure keeps the width of its widest possible value.
+- Lighter, slightly smaller numbers. With a text label, the label sits above the number, and memory's label is now RAM.
+- Network and disk activity show two lines marked with a red dot (up or write) and a blue dot (down or read).
+
+### Settings
+
+- The Menu Bar page is redesigned: a realistic menu bar preview, style cards with a live preview, choices that always fit, color swatches and a softer highlight for the selected figure.
+- The Settings window is a little larger.
+
 ## 1.1.0 – 2026-12-22
 
 ### Memory
