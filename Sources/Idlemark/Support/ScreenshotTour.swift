@@ -130,7 +130,7 @@ enum ScreenshotTour {
         let layout = MenuBarStats.shared.layout
         let content = NSHostingView(rootView: HStack(spacing: 16) {
             ForEach(layout.enabled) { StatItemView(stat: $0, textSize: layout.textSize) }
-            Text("Tue 11:40").font(.system(size: 13, weight: .medium))
+            Text("Tue 11:40").font(.system(size: 13))
         }
         .padding(.horizontal, 14)
         .frame(height: 30))

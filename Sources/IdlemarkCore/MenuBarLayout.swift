@@ -22,7 +22,7 @@ public enum StatKind: String, Codable, CaseIterable, Identifiable, Sendable {
     /// The short label shown when Label is set to text.
     public var shortLabel: String {
         switch self {
-        case .memory: "MEM"
+        case .memory: "RAM"
         case .cpu: "CPU"
         case .gpu: "GPU"
         case .network: "NET"
@@ -115,7 +115,7 @@ public struct StatConfig: Codable, Equatable, Identifiable, Sendable {
 
     public init(
         kind: StatKind, isEnabled: Bool = false, style: StatStyle? = nil, value: StatValue? = nil,
-        label: StatLabel = .icon, color: StatColor = .byLevel
+        label: StatLabel = .text, color: StatColor = .byLevel
     ) {
         self.kind = kind
         self.isEnabled = isEnabled
@@ -278,7 +278,7 @@ public enum StatLevel: Int, Comparable, Sendable {
 
 /// Turns readings into what the menu bar shows.
 public enum StatText {
-    /// One line, or two for up and down.
+    /// One line, or two for rates: up then down, or write then read.
     public static func lines(_ stat: StatConfig, _ r: StatReadings) -> [String] {
         switch (stat.kind, stat.value) {
         case (.memory, .usedAmount): [Format.bytes(r.memoryUsed)]
@@ -288,13 +288,29 @@ public enum StatText {
         case (.gpu, _): [r.gpu.map(percent) ?? "–"]
         case (.network, .downOnly): [rate(r.networkDown)]
         case (.network, .combined): [rate(r.networkUp + r.networkDown)]
-        case (.network, _): ["↑ " + rate(r.networkUp), "↓ " + rate(r.networkDown)]
+        case (.network, _): [rate(r.networkUp), rate(r.networkDown)]
         case (.diskActivity, .combined): [rate(r.diskRead + r.diskWrite)]
-        case (.diskActivity, _): ["R " + rate(r.diskRead), "W " + rate(r.diskWrite)]
+        case (.diskActivity, _): [rate(r.diskWrite), rate(r.diskRead)]
         case (.storage, .usedPercent): [percent(r.storageUsedFraction)]
         case (.storage, _): [Format.disk(r.storageFree)]
         case (.swap, _): [Format.bytes(r.swapUsed)]
         case (.battery, _): [r.battery.map(percent) ?? "–"]
+        }
+    }
+
+    /// The widest text each line can ever show, so the menu bar can reserve that much room and items don't shift
+    /// as values change. Digits are drawn equal-width, so 8s stand in for any digit.
+    public static func widest(_ stat: StatConfig) -> [[String]] {
+        let percent = ["100%"]
+        let bytes = ["888 KB", "888 MB", "88.8 GB", "888 GB"]
+        let rates = ["888 KB/s", "88.8 MB/s", "888 MB/s", "8.8 GB/s"]
+        let disk = ["888 KB", "888 MB", "88.8 GB", "8888 GB"]
+        switch (stat.kind, stat.value) {
+        case (.memory, .usedAmount), (.memory, .freeAmount), (.swap, _): return [bytes]
+        case (.storage, .freeAmount): return [disk]
+        case (.network, .downOnly), (.network, .combined), (.diskActivity, .combined): return [rates]
+        case (.network, _), (.diskActivity, _): return [rates, rates]
+        default: return [percent]
         }
     }
 

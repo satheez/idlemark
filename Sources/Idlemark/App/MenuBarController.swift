@@ -36,7 +36,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         let contents: [AnyView]
         if enabled.isEmpty {
             // Nothing switched on: keep a plain icon, so Idlemark can still be reached.
-            contents = [AnyView(Image(systemName: "memorychip").font(.system(size: 13, weight: .medium)))]
+            contents = [AnyView(Image(systemName: "memorychip").font(.system(size: 13)))]
         } else if layout.grouping == .combined {
             contents = [AnyView(StatStrip(stats: enabled, textSize: layout.textSize))]
         } else {
