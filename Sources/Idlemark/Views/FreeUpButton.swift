@@ -14,7 +14,7 @@ struct FreeUpButton: View {
     var body: some View {
         RoundActionButton(
             fraction: fraction, color: color, symbol: "bolt.fill", title: "Free Up",
-            caption: ready > 0 ? "\(Format.bytes(ready)) ready" : "Check now", size: size,
+            caption: ready > 0 ? "\(Format.bytes(ready)) ready" : "See options", size: size,
             help: "Free Up Memory (⇧⌘F)", label: "Free Up Memory",
             value: "\(Int((fraction * 100).rounded())) percent of memory in use"
                 + (ready > 0 ? ", \(Format.bytes(ready)) ready to free" : ""),

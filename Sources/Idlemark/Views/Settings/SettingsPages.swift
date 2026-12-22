@@ -332,5 +332,7 @@ struct AboutSettings: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.primary)
+        .accessibilityLabel(title)
+        .accessibilityHint(detail)
     }
 }

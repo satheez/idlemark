@@ -20,7 +20,7 @@ struct MenuBarSettings: View {
                 MenuBarPreview()
                 layoutOptions
                 HStack(alignment: .top, spacing: 16) {
-                    statList.frame(width: 290)
+                    statList.frame(width: 264)
                     editor
                 }
                 .frame(maxHeight: .infinity)
@@ -335,12 +335,13 @@ private struct StyleCard: View {
         Button(action: choose) {
             VStack(spacing: 8) {
                 StatItemView(stat: sample)
-                    .frame(width: 80, height: 26)
+                    .frame(width: 72, height: 26)
                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 Text(style.title).font(.caption.weight(isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
             }
-            .frame(width: 96, height: 74)
+            .frame(minWidth: 82, maxWidth: 104)
+            .frame(height: 74)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(isSelected ? Color.accentColor.opacity(0.12) : Palette.card))

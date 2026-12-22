@@ -10,6 +10,11 @@ All notable changes to Idlemark. Versions follow [semantic versioning](https://s
 - Menu Bar: the options for all figures sit in one card under the preview, so all eight figures fit without scrolling.
 - Memory: apps you never want suggested are listed with their icons.
 - About: links to release notes, the website, the source code and issue reporting.
+- The Menu Bar page no longer pushes the sidebar partly out of the window.
+
+### Memory
+
+- Free Up shows "Choose what to free" instead of "0 KB" when nothing is ticked yet, and the round button says "See options" when nothing is suggested.
 
 ### Storage
 
