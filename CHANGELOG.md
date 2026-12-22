@@ -2,7 +2,7 @@
 
 All notable changes to Idlemark. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 1.1.2 – 2026-12-23
 
 ### Settings
 
