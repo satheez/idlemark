@@ -17,7 +17,7 @@ struct MenuBarSettings: View {
             preview
             options
             HStack(alignment: .top, spacing: 14) {
-                statList.frame(width: 250)
+                statList.frame(width: 272)
                 editor
             }
             .frame(maxHeight: .infinity)
@@ -208,7 +208,7 @@ private struct StatRow: View {
             SettingsIcon(symbol: stat.kind.symbol, tint: stat.kind.tint, size: 26)
             VStack(alignment: .leading, spacing: 1) {
                 Text(stat.kind.title)
-                Text(summary).font(.caption).foregroundStyle(.secondary)
+                Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
             Toggle("Show \(stat.kind.title)", isOn: $isOn)
