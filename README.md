@@ -73,27 +73,48 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
 
 ## Screenshots
 
+### Memory
+
 <table>
   <tr>
     <td width="50%"><img src="docs/images/free-up-dark.png" alt="The Free Up Memory panel, with left-behind helpers and idle apps ticked"><br><sub>Free Up Memory: what each line gives back</sub></td>
-    <td width="50%"><img src="docs/images/idle-light.png" alt="The idle list in light mode, with checkboxes"><br><sub>Apps you haven't used for a while</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/storage-cleanup-light.png" alt="The Storage Clean Up list: app caches, developer caches, logs and installers"><br><sub>Clean Up, grouped and sized</sub></td>
-    <td><img src="docs/images/storage-folders-dark.png" alt="The Folders view, showing the largest folders in the home folder"><br><sub>What takes up space, folder by folder</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/storage-files-dark.png" alt="The Large Files list"><br><sub>Every file over 100 MB</sub></td>
-    <td align="center"><img src="docs/images/settings-light.png" width="380" alt="Idlemark settings, General page: startup, appearance, shortcuts and updates, with a sidebar of pages"><br><sub>Settings, one page per topic</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/settings-menu-bar-dark.png" alt="Settings, Menu Bar page: a preview, the list of stats with switches, and style, value, label and color for the selected one"><br><sub>Choose what shows in the menu bar</sub></td>
-    <td align="center"><img src="docs/images/menu-bar-dark.png" width="300" alt="The menu bar panel: memory status, the round Free Up button and the five largest apps"><br><sub>The menu bar panel</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="docs/images/menu-bar-items-dark.png" width="436" alt="Menu bar items: memory as a ring, CPU as a graph, network up and down, and free storage"><br><sub>Stats in the menu bar</sub></td>
+    <td width="50%"><img src="docs/images/idle-light.png" alt="The idle list in light mode, with checkboxes and Quit buttons"><br><sub>Apps you haven't used for a while</sub></td>
   </tr>
 </table>
+
+### Menu bar
+
+<p align="center">
+  <img src="docs/images/menu-bar-items-dark.png" width="436" alt="Menu bar items: memory as a ring, CPU as a graph, network up and down, and free storage"><br>
+  <sub>Stats in the menu bar, each drawn the way you choose</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="62%"><img src="docs/images/settings-menu-bar-dark.png" alt="Settings, Menu Bar page: a preview, the list of stats with switches, and style, value, label and color for the selected one"><br><sub>Choose what shows, in what order and how it looks</sub></td>
+    <td width="38%" align="center"><img src="docs/images/menu-bar-dark.png" width="300" alt="The menu bar panel: memory status, the round Free Up button and the five largest apps"><br><sub>The menu bar panel</sub></td>
+  </tr>
+</table>
+
+### Storage
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/storage-cleanup-light.png" alt="The Storage Clean Up list: app caches, developer caches, logs and installers"><br><sub>Clean Up, grouped and sized</sub></td>
+    <td width="50%"><img src="docs/images/storage-folders-dark.png" alt="The Folders view, showing the largest folders in the home folder"><br><sub>What takes up space, folder by folder</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/storage-files-dark.png" alt="The Large Files list"><br><sub>Every large file in your home folder</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+### Settings
+
+<p align="center">
+  <img src="docs/images/settings-light.png" width="620" alt="Idlemark settings, General page: startup, appearance, shortcuts and updates, with a sidebar of pages"><br>
+  <sub>One page per topic: General, Menu Bar, Memory, Storage, Notifications and About</sub>
+</p>
 
 ## Install
 
