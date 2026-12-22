@@ -16,7 +16,9 @@ concurrency:
 jobs:
   mac:
     name: Mac app
-    runs-on: macos-26
+    # Intel runners: same macOS 26 image, and they don't share the Apple silicon queue, which is often full.
+    # The app is still built for both Apple silicon and Intel.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
 
