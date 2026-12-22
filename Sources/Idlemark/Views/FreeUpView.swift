@@ -40,8 +40,15 @@ struct FreeUpView: View {
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.pulse, isActive: model.phase == .working)
                 .accessibilityHidden(true)
-            RollingText(Format.bytes(model.phase == .choosing ? model.expectedGain : model.freed))
-                .font(.system(size: 38, weight: .bold, design: .rounded))
+            if model.phase == .choosing && model.expectedGain == 0 {
+                // Nothing ticked yet: ask, rather than show a discouraging "0 KB".
+                Text("Choose what to free")
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .transition(.opacity)
+            } else {
+                RollingText(Format.bytes(model.phase == .choosing ? model.expectedGain : model.freed))
+                    .font(.system(size: 38, weight: .bold, design: .rounded))
+            }
             Text(subtitle)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -56,7 +63,7 @@ struct FreeUpView: View {
         switch model.phase {
         case .choosing:
             model.expectedGain == 0
-                ? "Nothing unused is holding much memory. Tick anything you can do without."
+                ? "Nothing unused is holding much memory right now. Tick anything you can do without; each line shows what it gives back."
                 : "can be freed by closing what's ticked below"
         case .working: "freed so far"
         case .finished: model.freed == 0 ? "Nothing was freed this time" : "freed"

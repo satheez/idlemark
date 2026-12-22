@@ -11,6 +11,32 @@ struct FreeUpButton: View {
     var size: CGFloat = 176
     let action: () -> Void
 
+    var body: some View {
+        RoundActionButton(
+            fraction: fraction, color: color, symbol: "bolt.fill", title: "Free Up",
+            caption: ready > 0 ? "\(Format.bytes(ready)) ready" : "See options", size: size,
+            help: "Free Up Memory (⇧⌘F)", label: "Free Up Memory",
+            value: "\(Int((fraction * 100).rounded())) percent of memory in use"
+                + (ready > 0 ? ", \(Format.bytes(ready)) ready to free" : ""),
+            action: action)
+    }
+}
+
+/// A big round button inside a ring. The ring shows how full something is; the button acts on it.
+@MainActor
+struct RoundActionButton: View {
+    let fraction: Double
+    let color: Color
+    let symbol: String
+    let title: String
+    let caption: String
+    var size: CGFloat = 176
+    var isEnabled = true
+    let help: String
+    let label: String
+    let value: String
+    let action: () -> Void
+
     private var ringWidth: CGFloat { size * 0.045 }
     private var buttonSize: CGFloat { size - ringWidth * 2 - size * 0.08 }
 
@@ -25,11 +51,11 @@ struct FreeUpButton: View {
                 .animation(Motion.smooth, value: color)
             Button(action: action) {
                 VStack(spacing: size * 0.02) {
-                    Image(systemName: "bolt.fill")
+                    Image(systemName: symbol)
                         .font(.system(size: size * 0.13, weight: .semibold))
-                    Text("Free Up")
+                    Text(title)
                         .font(.system(size: size * 0.1, weight: .bold))
-                    RollingText(ready > 0 ? "\(Format.bytes(ready)) ready" : "Check now")
+                    RollingText(caption)
                         .font(.system(size: size * 0.068, weight: .medium))
                         .opacity(0.9)
                 }
@@ -37,11 +63,11 @@ struct FreeUpButton: View {
                 .frame(width: buttonSize, height: buttonSize)
             }
             .buttonStyle(RoundButtonStyle())
-            .help("Free Up Memory (⇧⌘F)")
-            .accessibilityLabel("Free Up Memory")
-            .accessibilityValue(
-                "\(Int((fraction * 100).rounded())) percent of memory in use"
-                    + (ready > 0 ? ", \(Format.bytes(ready)) ready to free" : ""))
+            .disabled(!isEnabled)
+            .opacity(isEnabled ? 1 : 0.55)
+            .help(help)
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
         }
         .frame(width: size, height: size)
         .overlay(alignment: .bottomLeading) { percentBadge }

@@ -16,51 +16,68 @@ struct GeneralSettings: View {
     @State private var problem: String?
 
     var body: some View {
-        Form {
-            Section("Startup") {
-                Toggle(isOn: Binding(get: { opensAtLogin }, set: { setOpensAtLogin($0) })) {
-                    Text("Open at login")
-                    Text("Idlemark starts quietly in the menu bar.")
+        SettingsPageView(page: .general, subtitle: "How Idlemark starts, looks and keeps up to date.") {
+            SettingsCard(title: "Startup") {
+                SettingsRow(
+                    symbol: "power", tint: Color(red: 0.2, green: 0.6, blue: 0.35), title: "Open at login",
+                    detail: "Idlemark starts quietly in the menu bar."
+                ) {
+                    Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: { setOpensAtLogin($0) }))
+                        .settingsSwitch()
                 }
             }
 
-            Section("Look") {
-                Picker("Appearance", selection: $appearance) {
-                    ForEach(AppearanceChoice.allCases) { Text($0.title).tag($0) }
+            SettingsCard(title: "Appearance") {
+                SettingsRow(symbol: "circle.lefthalf.filled", tint: Color(red: 0.35, green: 0.35, blue: 0.7),
+                            title: "Theme") {
+                    ChoiceChips(
+                        selection: $appearance,
+                        options: AppearanceChoice.allCases.map { ($0, $0.shortTitle) },
+                        symbols: [.system: "laptopcomputer", .light: "sun.max", .dark: "moon"])
                 }
-                .onChange(of: appearance) { _, choice in choice.apply() }
             }
+            .onChange(of: appearance) { _, choice in choice.apply() }
 
-            Section {
-                LabeledContent("Free Up Memory") { KeyCaps(text: "⇧⌘F") }
-                Toggle(isOn: $globalShortcut) {
-                    Text("Free Up from any app with \(GlobalShortcut.display)")
-                    Text("Works even when Idlemark isn't in front.")
+            SettingsCard(title: "Shortcuts") {
+                SettingsRow(symbol: "bolt.fill", tint: Palette.apps, title: "Free Up Memory",
+                            detail: "In Idlemark, or from its menu.") {
+                    KeyCaps(text: "⇧⌘F", spoken: "Shift Command F")
                 }
-                .onChange(of: globalShortcut) { GlobalShortcut.update() }
-            } header: {
-                Text("Shortcuts")
+                RowDivider()
+                SettingsRow(
+                    symbol: "globe", tint: Color(red: 0.0, green: 0.55, blue: 0.75), title: "Free Up from any app",
+                    detail: "\(GlobalShortcut.display) works even when Idlemark isn't in front, and takes those keys from other apps."
+                ) {
+                    Toggle("Free Up from any app", isOn: $globalShortcut).settingsSwitch()
+                }
             }
+            .onChange(of: globalShortcut) { GlobalShortcut.update() }
 
-            Section {
-                Picker("Refresh the list every", selection: $refreshSeconds) {
-                    Text("2 seconds").tag(2)
-                    Text("3 seconds").tag(3)
-                    Text("5 seconds").tag(5)
-                    Text("10 seconds").tag(10)
+            SettingsCard(
+                title: "Updates",
+                footer: "Slower checks while Idlemark is out of sight use almost no CPU. The menu bar figures have their own timing, under Menu Bar."
+            ) {
+                SettingsRow(symbol: "arrow.clockwise", tint: Color(red: 0.0, green: 0.62, blue: 0.53),
+                            title: "Refresh the list every") {
+                    Picker("Refresh the list every", selection: $refreshSeconds) {
+                        Text("2 seconds").tag(2)
+                        Text("3 seconds").tag(3)
+                        Text("5 seconds").tag(5)
+                        Text("10 seconds").tag(10)
+                    }
+                    .settingsMenu()
                 }
-                Picker("When no window is showing", selection: $hiddenRefreshSeconds) {
-                    Text("Every 30 seconds").tag(30)
-                    Text("Every minute").tag(60)
-                    Text("Every 5 minutes").tag(300)
+                RowDivider()
+                SettingsRow(symbol: "eye.slash", tint: Color(white: 0.45), title: "When no window is showing") {
+                    Picker("When no window is showing", selection: $hiddenRefreshSeconds) {
+                        Text("Every 30 seconds").tag(30)
+                        Text("Every minute").tag(60)
+                        Text("Every 5 minutes").tag(300)
+                    }
+                    .settingsMenu()
                 }
-            } header: {
-                Text("Updates")
-            } footer: {
-                Text("Slower checks while Idlemark is out of sight use almost no CPU. The menu bar has its own timing.")
             }
         }
-        .formStyle(.grouped)
         .onAppear { opensAtLogin = SMAppService.mainApp.status == .enabled }
         .modifier(ProblemAlert(problem: $problem))
     }
@@ -78,17 +95,30 @@ struct GeneralSettings: View {
     }
 }
 
+extension AppearanceChoice {
+    /// For the pill buttons in Settings.
+    var shortTitle: String {
+        switch self {
+        case .system: "Auto"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+}
+
 /// A keyboard shortcut drawn like keys.
 struct KeyCaps: View {
     let text: String
+    var spoken: String?
 
     var body: some View {
         Text(text)
             .font(.callout.weight(.medium))
             .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(Palette.track))
+            .padding(.vertical, 3)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Palette.track))
+            .accessibilityLabel(spoken ?? text)
     }
 }
 
@@ -101,43 +131,75 @@ struct MemorySettings: View {
     @State private var neverSuggest = Prefs.neverSuggest
 
     var body: some View {
-        Form {
-            Section {
-                Picker("Call an app idle after", selection: $idleMinutes) {
-                    Text("5 minutes").tag(5)
-                    Text("15 minutes").tag(15)
-                    Text("30 minutes").tag(30)
-                    Text("1 hour").tag(60)
-                    Text("2 hours").tag(120)
+        SettingsPageView(page: .memory, subtitle: "When an app counts as idle, and which apps are never suggested.") {
+            SettingsCard(
+                title: "Idle apps",
+                footer: "Apps that are playing sound, in a call, downloading or computing never count as idle."
+            ) {
+                SettingsRow(symbol: "moon.zzz.fill", tint: Color(red: 0.35, green: 0.35, blue: 0.7),
+                            title: "Call an app idle after", detail: "Time since you last used it.") {
+                    Picker("Call an app idle after", selection: $idleMinutes) {
+                        Text("5 minutes").tag(5)
+                        Text("15 minutes").tag(15)
+                        Text("30 minutes").tag(30)
+                        Text("1 hour").tag(60)
+                        Text("2 hours").tag(120)
+                    }
+                    .settingsMenu()
                 }
-                Picker("Ignore apps smaller than", selection: $minimumMegabytes) {
-                    Text("50 MB").tag(50)
-                    Text("100 MB").tag(100)
-                    Text("250 MB").tag(250)
-                    Text("500 MB").tag(500)
+                RowDivider()
+                SettingsRow(symbol: "scalemass.fill", tint: Color(red: 0.69, green: 0.48, blue: 0.17),
+                            title: "Ignore apps smaller than", detail: "Small apps give back too little to matter.") {
+                    Picker("Ignore apps smaller than", selection: $minimumMegabytes) {
+                        Text("50 MB").tag(50)
+                        Text("100 MB").tag(100)
+                        Text("250 MB").tag(250)
+                        Text("500 MB").tag(500)
+                    }
+                    .settingsMenu()
                 }
-            } header: {
-                Text("Idle apps")
-            } footer: {
-                Text("Apps that are playing, in a call, downloading or computing don't count as idle.")
             }
 
-            Section("Never suggest quitting") {
+            SettingsCard(title: "Never suggest quitting") {
                 if neverSuggest.isEmpty {
-                    Text("Right-click an app in the list to add it here.").foregroundStyle(.secondary)
+                    SettingsRow(
+                        symbol: "hand.raised.fill", tint: Color(red: 0.90, green: 0.28, blue: 0.30), title: "No apps yet",
+                        detail: "Right-click an app in the list and choose Never Suggest Quitting.")
                 }
-                ForEach(neverSuggest.sorted { $0.value < $1.value }, id: \.key) { key, name in
-                    LabeledContent(name) {
+                ForEach(entries) { entry in
+                    if entry.id != entries.first?.id { RowDivider() }
+                    HStack(spacing: 12) {
+                        RowIcon(path: Self.appPath(entry.id), fallback: "terminal", size: 26)
+                        Text(entry.name)
+                        Spacer()
                         Button("Remove") {
-                            Monitor.shared.allowSuggesting(key: key)
-                            neverSuggest = Prefs.neverSuggest
+                            Monitor.shared.allowSuggesting(key: entry.id)
+                            withAnimation(Motion.snappy) { neverSuggest = Prefs.neverSuggest }
                         }
                     }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
                 }
             }
         }
-        .formStyle(.grouped)
         .onAppear { neverSuggest = Prefs.neverSuggest }
+    }
+
+    private struct Entry: Identifiable {
+        /// The rule key: a bundle identifier, or a program's path.
+        let id: String
+        let name: String
+    }
+
+    private var entries: [Entry] {
+        neverSuggest.map { Entry(id: $0.key, name: $0.value) }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    /// Rules for apps are keyed by bundle identifier; others by their program's path.
+    private static func appPath(_ key: String) -> String? {
+        if key.hasPrefix("/") { return key.components(separatedBy: " ").first }
+        return NSWorkspace.shared.urlForApplication(withBundleIdentifier: key)?.path
     }
 }
 
@@ -148,26 +210,33 @@ struct StorageSettings: View {
     @AppStorage(PrefKey.largeFileMegabytes) private var largeFileMegabytes = 100
 
     var body: some View {
-        Form {
-            Section {
-                Picker("List files bigger than", selection: $largeFileMegabytes) {
-                    Text("100 MB").tag(100)
-                    Text("250 MB").tag(250)
-                    Text("500 MB").tag(500)
-                    Text("1 GB").tag(1024)
+        SettingsPageView(page: .storage, subtitle: "What the Storage tab lists, and how Clean Up treats your files.") {
+            SettingsCard(title: "Large Files") {
+                SettingsRow(symbol: "doc.fill", tint: Color(red: 0.0, green: 0.55, blue: 0.75),
+                            title: "List files bigger than", detail: "In your home folder.") {
+                    Picker("List files bigger than", selection: $largeFileMegabytes) {
+                        Text("100 MB").tag(100)
+                        Text("250 MB").tag(250)
+                        Text("500 MB").tag(500)
+                        Text("1 GB").tag(1024)
+                    }
+                    .settingsMenu()
                 }
-            } header: {
-                Text("Large Files")
             }
 
-            Section("Clean Up") {
-                Label("Offers only caches and files that apps can make again.", systemImage: "checkmark.shield")
-                Label("Skips anything an open app is using.", systemImage: "lock")
-                Label("Empties caches in place and moves everything else to the Trash.", systemImage: "trash")
+            SettingsCard(title: "How Clean Up works") {
+                SettingsRow(symbol: "checkmark.shield.fill", tint: Color(red: 0.2, green: 0.6, blue: 0.35),
+                            title: "Only what apps can make again",
+                            detail: "Caches, logs and leftover installers. Never your documents.")
+                RowDivider()
+                SettingsRow(symbol: "lock.fill", tint: Color(red: 0.69, green: 0.48, blue: 0.17),
+                            title: "Skips anything in use",
+                            detail: "Items an open app is using are left alone until it quits.")
+                RowDivider()
+                SettingsRow(symbol: "trash.fill", tint: Color(white: 0.45), title: "Caches emptied, installers trashed",
+                            detail: "Caches and logs are emptied in place. Installers go to the Trash.")
             }
-            .foregroundStyle(.secondary)
         }
-        .formStyle(.grouped)
     }
 }
 
@@ -179,17 +248,18 @@ struct NotificationSettings: View {
     @State private var problem: String?
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(isOn: Binding(get: { pressureAlerts }, set: { setAlerts($0) })) {
-                    Text("When memory runs low")
-                    Text("Only while no Idlemark window is showing, and at most every 15 minutes.")
+        SettingsPageView(page: .notifications, subtitle: "When Idlemark should get your attention.") {
+            SettingsCard(footer: "macOS asks for permission the first time you switch this on.") {
+                SettingsRow(
+                    symbol: "memorychip.fill", tint: Color(red: 0.91, green: 0.40, blue: 0.14),
+                    title: "When memory runs low",
+                    detail: "Only while no Idlemark window is showing, and at most every 15 minutes."
+                ) {
+                    Toggle("When memory runs low", isOn: Binding(get: { pressureAlerts }, set: { setAlerts($0) }))
+                        .settingsSwitch()
                 }
-            } header: {
-                Text("Tell me")
             }
         }
-        .formStyle(.grouped)
         .modifier(ProblemAlert(problem: $problem))
     }
 
@@ -216,29 +286,53 @@ struct AboutSettings: View {
     }
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .frame(width: 96, height: 96)
-                .accessibilityHidden(true)
-            Text("Idlemark").font(.title.weight(.semibold))
-            Text(version).foregroundStyle(.secondary)
-            Text("See what's using your Mac's memory and storage, and get it back.")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-                .padding(.top, 4)
-            HStack(spacing: 16) {
-                Link("Website", destination: URL(string: "https://satheez.dev/apps/")!)
-                Link("Source code", destination: URL(string: "https://github.com/satheez/idlemark")!)
-                Link("Report a problem", destination: URL(string: "https://github.com/satheez/idlemark/issues")!)
+        SettingsPageView(page: .about, subtitle: "Free and open source.") {
+            HStack(spacing: 18) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 88, height: 88)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Idlemark").font(.title.weight(.semibold))
+                    Text(version).foregroundStyle(.secondary).textSelection(.enabled)
+                    Text("See what's using your Mac's memory and storage, and get it back.")
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
+                }
+                Spacer(minLength: 0)
             }
-            .padding(.top, 8)
-            Text("Free and open source under the MIT License.")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-                .padding(.top, 8)
+            .padding(18)
+            .settingsPanel()
+
+            SettingsCard(title: "Links", footer: "Idlemark is released under the MIT License.") {
+                linkRow("Website", detail: "satheez.dev/apps", symbol: "globe", tint: Palette.apps,
+                        url: "https://satheez.dev/apps/")
+                RowDivider()
+                linkRow("What's new", detail: "Release notes for every version", symbol: "sparkles",
+                        tint: Color(red: 0.56, green: 0.36, blue: 0.84),
+                        url: "https://github.com/satheez/idlemark/releases")
+                RowDivider()
+                linkRow("Source code", detail: "github.com/satheez/idlemark",
+                        symbol: "chevron.left.forwardslash.chevron.right", tint: Color(white: 0.35),
+                        url: "https://github.com/satheez/idlemark")
+                RowDivider()
+                linkRow("Report a problem", detail: "Open an issue on GitHub", symbol: "exclamationmark.bubble.fill",
+                        tint: Color(red: 0.90, green: 0.28, blue: 0.30),
+                        url: "https://github.com/satheez/idlemark/issues")
+            }
         }
-        .padding(32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func linkRow(_ title: String, detail: String, symbol: String, tint: Color, url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            SettingsRow(symbol: symbol, tint: tint, title: title, detail: detail) {
+                Image(systemName: "arrow.up.right").foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.primary)
+        .accessibilityLabel(title)
+        .accessibilityHint(detail)
     }
 }

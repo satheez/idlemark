@@ -79,10 +79,12 @@ struct SettingsView: View {
                 case .about: AboutSettings()
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Never wider than the space beside the sidebar, so a wide page can't push the sidebar aside.
+            .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
         }
         .navigationTitle(state.page.title)
-        .frame(width: 980, height: 660)
+        .frame(width: 980, height: 740)
         .background(VisibilityReporter(name: "settings"))
         .onAppear {
             NSApp.setActivationPolicy(.regular)
