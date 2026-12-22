@@ -9,30 +9,25 @@ struct MenuBarSettings: View {
     private var stats: MenuBarStats { .shared }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Menu Bar").font(.title2.weight(.semibold))
-                    Text("Choose what shows, in what order, and how each figure looks.")
-                        .foregroundStyle(.secondary)
+        SettingsPageView(
+            page: .menuBar, subtitle: "Choose what shows, in what order, and how each figure looks.", scrolls: false
+        ) {
+            Toggle("Show in menu bar", isOn: $showMenuBar)
+                .toggleStyle(.switch)
+                .onChange(of: showMenuBar) { MenuBarController.shared.showMenuBarChanged() }
+        } content: {
+            VStack(alignment: .leading, spacing: 16) {
+                MenuBarPreview()
+                layoutOptions
+                HStack(alignment: .top, spacing: 16) {
+                    statList.frame(width: 290)
+                    editor
                 }
-                Spacer()
-                Toggle("Show in menu bar", isOn: $showMenuBar)
-                    .toggleStyle(.switch)
-                    .onChange(of: showMenuBar) { MenuBarController.shared.showMenuBarChanged() }
+                .frame(maxHeight: .infinity)
             }
-
-            MenuBarPreview().opacity(showMenuBar ? 1 : 0.45)
-
-            HStack(alignment: .top, spacing: 16) {
-                statList.frame(width: 280)
-                editor
-            }
-            .frame(maxHeight: .infinity)
             .disabled(!showMenuBar)
-            .opacity(showMenuBar ? 1 : 0.55)
+            .opacity(showMenuBar ? 1 : 0.5)
         }
-        .padding(24)
         .onAppear { stats.isPreviewing = true }
         .onDisappear { stats.isPreviewing = false }
     }
@@ -56,47 +51,43 @@ struct MenuBarSettings: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .padding(.vertical, 6)
-            .panel()
-
-            layoutOptions
+            .settingsPanel()
         }
     }
 
     /// Settings for all figures together.
     private var layoutOptions: some View {
         @Bindable var model = MenuBarStats.shared
-        return VStack(spacing: 0) {
-            OptionRow("Show as") {
+        return Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 10) {
+            GridRow {
+                Text("Show as").foregroundStyle(.secondary)
                 ChoiceChips(selection: $model.layout.grouping, options: [
-                    (.separate, "Separate"), (.combined, "One item"),
+                    (.separate, "Separate items"), (.combined, "One item"),
                 ])
-            }
-            Divider().padding(.leading, 12)
-            OptionRow("Text size") {
-                ChoiceChips(selection: $model.layout.textSize, options: [(.regular, "Regular"), (.small, "Small")])
-            }
-            Divider().padding(.leading, 12)
-            OptionRow("Update") {
+                Text("Update").foregroundStyle(.secondary)
                 Picker("Update every", selection: $model.layout.seconds) {
                     ForEach(MenuBarLayout.intervals, id: \.self) { seconds in
                         Text(seconds == 1 ? "Every second" : "Every \(seconds) seconds").tag(seconds)
                     }
                 }
-                .labelsHidden()
-                .fixedSize()
+                .settingsMenu()
             }
-            Divider().padding(.leading, 12)
-            OptionRow("Click") {
+            GridRow {
+                Text("Text size").foregroundStyle(.secondary)
+                ChoiceChips(selection: $model.layout.textSize, options: [(.regular, "Regular"), (.small, "Small")])
+                Text("Click").foregroundStyle(.secondary)
                 Picker("When clicked", selection: $model.layout.click) {
-                    Text("Show panel").tag(MenuBarLayout.ClickAction.panel)
+                    Text("Show the panel").tag(MenuBarLayout.ClickAction.panel)
                     Text("Free Up Memory").tag(MenuBarLayout.ClickAction.freeUp)
                     Text("Open Idlemark").tag(MenuBarLayout.ClickAction.openWindow)
                 }
-                .labelsHidden()
-                .fixedSize()
+                .settingsMenu()
             }
         }
-        .panel()
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .settingsPanel()
     }
 
     // MARK: - The selected figure
@@ -159,7 +150,7 @@ struct MenuBarSettings: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .panel()
+        .settingsPanel()
         .id(kind)
         .transition(.opacity)
     }
@@ -244,91 +235,6 @@ private struct MenuBarPreview: View {
 }
 
 // MARK: - Pieces
-
-private struct SectionTitle: View {
-    let title: String
-    var detail: String?
-
-    init(_ title: String, detail: String? = nil) {
-        self.title = title
-        self.detail = detail
-    }
-
-    var body: some View {
-        HStack {
-            Text(title.uppercased()).font(.caption2.weight(.semibold)).tracking(0.6).foregroundStyle(.secondary)
-            Spacer()
-            if let detail { Text(detail).font(.caption2).foregroundStyle(.tertiary) }
-        }
-    }
-}
-
-private struct OptionRow<Content: View>: View {
-    let title: String
-    @ViewBuilder var content: Content
-
-    init(_ title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
-
-    var body: some View {
-        HStack {
-            Text(title)
-            Spacer(minLength: 8)
-            content
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-    }
-}
-
-extension View {
-    /// The raised panel used on this page.
-    fileprivate func panel() -> some View {
-        background(Color(nsColor: .controlBackgroundColor).opacity(0.6),
-                   in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.track))
-    }
-}
-
-/// A row of pill buttons, one of which is chosen.
-@MainActor
-private struct ChoiceChips<Value: Hashable>: View {
-    @Binding var selection: Value
-    let options: [(Value, String)]
-    var symbols: [Value: String] = [:]
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(options, id: \.0) { value, title in
-                let isSelected = value == selection
-                Button {
-                    withAnimation(Motion.snappy) { selection = value }
-                } label: {
-                    HStack(spacing: 5) {
-                        if let symbol = symbols[value] { Image(systemName: symbol) }
-                        Text(title)
-                    }
-                    .font(.callout.weight(isSelected ? .semibold : .regular))
-                    .lineLimit(1)
-                    .fixedSize()
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
-                    .background(
-                        Capsule().fill(isSelected ? Color.accentColor.opacity(0.16) : Palette.card))
-                    .overlay(
-                        Capsule().strokeBorder(isSelected ? Color.accentColor.opacity(0.7) : Palette.track))
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(title)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-            }
-        }
-    }
-}
 
 @MainActor
 private struct ColorChip: View {

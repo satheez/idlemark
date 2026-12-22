@@ -53,29 +53,36 @@ struct StorageView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                GaugeRing(fraction: shownFraction, color: level.color)
-                VStack(alignment: .leading, spacing: 2) {
-                    RollingText("\(Format.disk(model.available)) available").font(.title2.weight(.semibold))
-                    Text(advice).foregroundStyle(.secondary)
-                }
-                Spacer()
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                GeometryReader { proxy in
-                    ZStack(alignment: .leading) {
-                        Palette.track
-                        Palette.apps.frame(width: proxy.size.width * shownFraction)
-                            .animation(Motion.smooth, value: shownFraction)
+            HStack(alignment: .center, spacing: 20) {
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "internaldrive.fill")
+                                .foregroundStyle(level.color)
+                                .accessibilityHidden(true)
+                            RollingText("\(Format.disk(model.available)) available")
+                        }
+                        .font(.title2.weight(.semibold))
+                        Text(advice).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
-                    .clipShape(Capsule())
+                    VStack(alignment: .leading, spacing: 8) {
+                        GeometryReader { proxy in
+                            ZStack(alignment: .leading) {
+                                Palette.track
+                                Palette.apps.frame(width: proxy.size.width * shownFraction)
+                                    .animation(Motion.smooth, value: shownFraction)
+                            }
+                            .clipShape(Capsule())
+                        }
+                        .frame(height: 10)
+                        Text("\(Format.disk(used)) used of \(Format.disk(model.total))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .card()
                 }
-                .frame(height: 10)
-                Text("\(Format.disk(used)) used of \(Format.disk(model.total))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                cleanUpButton
             }
-            .card()
             Picker("Show", selection: $model.page) {
                 Text("Clean Up").tag(StoragePage.cleanUp)
                 Text("Folders").tag(StoragePage.folders)
@@ -86,6 +93,34 @@ struct StorageView: View {
         }
         .monospacedDigit()
         .padding(16)
+    }
+
+    /// Opens Clean Up, or asks to clean what's ticked when it's already open.
+    private var cleanUpButton: some View {
+        let checked = model.checkedItems.reduce(0) { $0 + $1.size }
+        let caption: String = if model.isChecking {
+            "Looking…"
+        } else if model.page != .cleanUp {
+            "See what's safe"
+        } else if checked > 0 {
+            "\(Format.disk(checked)) ready"
+        } else {
+            "Tick items below"
+        }
+        return RoundActionButton(
+            fraction: shownFraction, color: level.color, symbol: "sparkles", title: "Clean Up", caption: caption,
+            size: 150, isEnabled: !model.isCleaning,
+            help: "Clean up caches, logs and old installers",
+            label: "Clean Up",
+            value: "\(Int((usedFraction * 100).rounded())) percent of the disk used"
+                + (checked > 0 ? ", \(Format.disk(checked)) ready to clean" : "")
+        ) {
+            if model.page != .cleanUp {
+                model.page = .cleanUp
+            } else if checked > 0, !model.isChecking {
+                model.confirmsCleanup = true
+            }
+        }
     }
 
     private var used: UInt64 { model.total - min(model.total, model.available) }

@@ -2,6 +2,19 @@
 
 All notable changes to Idlemark. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Settings
+
+- Every page now shares one design: a header with the page's icon, cards of settings with small icons, and readable notes under each card. Notes were large, white and right-aligned before.
+- Menu Bar: the options for all figures sit in one card under the preview, so all eight figures fit without scrolling.
+- Memory: apps you never want suggested are listed with their icons.
+- About: links to release notes, the website, the source code and issue reporting.
+
+### Storage
+
+- The Storage header matches Memory: details on the left, a large ring on the right, and a round Clean Up button that shows how much the ticked items would free.
+
 ## 1.1.1 – 2026-12-22
 
 ### Menu bar
