@@ -53,7 +53,8 @@ final class Monitor {
     private(set) var suggestions: [ProcessGroup] = []
     private(set) var isReady = false
     /// Text next to the menu bar icon. Kept apart so the icon redraws only when the text changes.
-    private(set) var menuTitle = ""
+    /// What Free Up would give back with its suggested choices.
+    private(set) var readyToFree: UInt64 = 0
     private(set) var pressure = MemoryPressure.normal
     /// Result of the last quit, shown at the bottom of the window.
     private(set) var notice: String?
@@ -82,8 +83,6 @@ final class Monitor {
     /// Set only by the screenshot tour: fixed sample data, and no readings of the real Mac.
     @ObservationIgnored private var demoStatuses: [String: ActivityStatus]?
 
-    /// How often to check while no window or panel is visible.
-    private static let backgroundSeconds = 30
 
     private init() {}
 
@@ -151,7 +150,7 @@ final class Monitor {
     private var secondsUntilNextReading: Int {
         // CPU and disk need two readings, so take the second one quickly.
         if readings < 2 { return 1 }
-        return viewers.isEmpty ? Self.backgroundSeconds : Prefs.refreshSeconds
+        return viewers.isEmpty ? Prefs.hiddenRefreshSeconds : Prefs.refreshSeconds
     }
 
     func refresh() async {
@@ -177,6 +176,7 @@ final class Monitor {
         }
         groups = snapshot.groups
         updateSuggestions()
+        updateReadyToFree()
         isReady = true
         updateMenuBar()
         alertIfNeeded()
@@ -204,14 +204,12 @@ final class Monitor {
     }
 
     func updateMenuBar() {
-        let title: String
-        switch Prefs.menuBarStyle {
-        case .icon: title = ""
-        case .percent: title = "\(Int((memory.usedFraction * 100).rounded()))%"
-        case .amount: title = Format.bytes(memory.used)
-        }
-        if title != menuTitle { menuTitle = title }
         if memory.pressure != pressure { pressure = memory.pressure }
+    }
+
+    private func updateReadyToFree() {
+        let ready = freeUpItems().filter(\.isSuggested).reduce(0) { $0 + $1.gain }
+        if ready != readyToFree { readyToFree = ready }
     }
 
     func group(id: String) -> ProcessGroup? { groups.first { $0.id == id } }
@@ -256,6 +254,7 @@ final class Monitor {
             }
             .sorted { $0.memory > $1.memory }
         isReady = true
+        updateReadyToFree()
         updateMenuBar()
     }
 

@@ -6,7 +6,6 @@ import SwiftUI
 @MainActor
 struct IdlemarkApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @AppStorage(PrefKey.showMenuBar) private var showMenuBar = true
 
     init() {
         Prefs.registerDefaults()
@@ -16,47 +15,35 @@ struct IdlemarkApp: App {
         Window("Idlemark", id: "main") {
             MainView()
         }
-        .defaultSize(width: 820, height: 740)
-        .commands {
-            CommandGroup(replacing: .newItem) {}
-            CommandGroup(after: .toolbar) { SectionCommands() }
-        }
+        .defaultSize(width: 880, height: 760)
+        .commands { AppCommands() }
 
-        MenuBarExtra(isInserted: $showMenuBar) {
-            MenuPanel()
-        } label: {
-            MenuBarLabel()
-        }
-        .menuBarExtraStyle(.window)
-
-        Settings {
+        Window("Settings", id: "settings") {
             SettingsView()
         }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
     }
 }
 
-/// ⌘1 and ⌘2 switch between Memory and Storage.
+/// The app's menus. They exist for as long as the app runs, so they also hand the window opener to the menu bar.
 @MainActor
-private struct SectionCommands: View {
-    var body: some View {
-        Button("Memory") { Monitor.shared.section = .memory }.keyboardShortcut("1")
-        Button("Storage") { Monitor.shared.section = .storage }.keyboardShortcut("2")
-        Divider()
-    }
-}
+private struct AppCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
 
-@MainActor
-private struct MenuBarLabel: View {
-    private var monitor: Monitor { .shared }
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: monitor.pressure == .critical ? "exclamationmark.triangle.fill" : "memorychip")
-            if !monitor.menuTitle.isEmpty {
-                Text(monitor.menuTitle).monospacedDigit()
-            }
+    var body: some Commands {
+        let _ = WindowOpener.openWindow = openWindow
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings…") { WindowOpener.showSettings() }.keyboardShortcut(",")
         }
-        .accessibilityLabel("Idlemark, memory used \(monitor.menuTitle)")
+        CommandGroup(replacing: .newItem) {}
+        CommandGroup(after: .toolbar) {
+            Button("Memory") { Monitor.shared.section = .memory }.keyboardShortcut("1")
+            Button("Storage") { Monitor.shared.section = .storage }.keyboardShortcut("2")
+            Divider()
+            Button("Free Up Memory…") { WindowOpener.showFreeUp() }.keyboardShortcut("f", modifiers: [.command, .shift])
+            Divider()
+        }
     }
 }
 
@@ -64,6 +51,7 @@ private struct MenuBarLabel: View {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        Prefs.appearance.apply()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -72,19 +60,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         Monitor.shared.start()
+        MenuBarController.shared.start()
+        GlobalShortcut.update()
         // Opened by macOS at login: stay in the menu bar instead of showing the window.
         if Prefs.showMenuBar, Self.wasOpenedAtLogin {
-            DispatchQueue.main.async { Self.mainWindow?.close() }
+            DispatchQueue.main.async { WindowOpener.window(id: "main")?.close() }
         }
     }
 
-    /// With the menu bar icon hidden there would be no way back in, so closing the window quits.
+    /// With the menu bar items hidden there would be no way back in, so closing the window quits.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         !Prefs.showMenuBar
     }
 
-    private static var mainWindow: NSWindow? {
-        NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("main") ?? false }
+    /// Clicking the Dock icon with no window open brings the main window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { WindowOpener.showMain() }
+        return true
     }
 
     private static var wasOpenedAtLogin: Bool {

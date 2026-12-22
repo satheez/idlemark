@@ -390,18 +390,24 @@ private struct FolderList: View {
 @MainActor
 private struct LargeFileList: View {
     private var model: StorageModel { .shared }
+    /// Set in Settings › Storage.
+    @AppStorage(PrefKey.largeFileMegabytes) private var minimumMegabytes = 100
 
     var body: some View {
+        let minimum = UInt64(max(100, minimumMegabytes)) << 20
+        let files = model.largeFiles.filter { $0.size >= minimum }
         if model.scan != .done {
             ScanPrompt()
-        } else if model.largeFiles.isEmpty {
+        } else if files.isEmpty {
             ContentUnavailableView(
-                "No large files", systemImage: "doc", description: Text("Nothing in your home folder is over 100 MB."))
+                "No large files", systemImage: "doc",
+                description: Text("Nothing in your home folder is over \(minimumMegabytes >= 1024 ? "\(minimumMegabytes / 1024) GB" : "\(minimumMegabytes) MB").")
+            )
         } else {
             ScrollView {
                 LazyVStack(spacing: 2) {
-                    ForEach(model.largeFiles) { node in
-                        StorageRow(node: node, largest: model.largeFiles.first?.size ?? 1, showsFolder: true)
+                    ForEach(files) { node in
+                        StorageRow(node: node, largest: files.first?.size ?? 1, showsFolder: true)
                     }
                 }
                 .padding(8)

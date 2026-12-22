@@ -90,13 +90,15 @@ struct Sparkline: View {
     /// Each 0...1.
     let values: [Double]
     let color: Color
+    /// Points across the full width.
+    var fixedLength = History.length
 
     var body: some View {
         ZStack {
-            SparkShape(values: values, isFilled: true)
+            SparkShape(values: values, length: fixedLength, isFilled: true)
                 .fill(LinearGradient(
                     colors: [color.opacity(0.28), color.opacity(0.02)], startPoint: .top, endPoint: .bottom))
-            SparkShape(values: values, isFilled: false)
+            SparkShape(values: values, length: fixedLength, isFilled: false)
                 .stroke(color, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
         .accessibilityHidden(true)
@@ -105,11 +107,12 @@ struct Sparkline: View {
 
 private struct SparkShape: Shape {
     let values: [Double]
+    let length: Int
     let isFilled: Bool
 
     func path(in rect: CGRect) -> Path {
         guard values.count > 1 else { return Path() }
-        let step = rect.width / CGFloat(History.length - 1)
+        let step = rect.width / CGFloat(max(2, length) - 1)
         let start = rect.maxX - step * CGFloat(values.count - 1)
         var path = Path()
         for (index, value) in values.enumerated() {

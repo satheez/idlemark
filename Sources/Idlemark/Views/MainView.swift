@@ -30,20 +30,20 @@ struct MainView: View {
                     .frame(width: 180)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    SettingsLink { Label("Settings", systemImage: "gearshape") }
-                        .help("Settings")
+                    Button { WindowOpener.showSettings() } label: { Label("Settings", systemImage: "gearshape") }
+                        .help("Settings (⌘,)")
                 }
             }
         }
-        .frame(minWidth: 680, minHeight: 520)
+        .frame(minWidth: 760, minHeight: 560)
         .background(VisibilityReporter(name: "main"))
         .onAppear {
             NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
         }
         .onDisappear {
-            // Live in the menu bar only, without a Dock icon, until the window is opened again.
-            if Prefs.showMenuBar { NSApp.setActivationPolicy(.accessory) }
+            // Live in the menu bar only, without a Dock icon, until a window is opened again.
+            WindowOpener.updateDockIcon(closing: "main")
         }
         .modifier(QuitConfirmation())
     }

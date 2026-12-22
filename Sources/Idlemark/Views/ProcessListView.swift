@@ -10,7 +10,7 @@ private enum Column {
     static let memory: CGFloat = 140
     static let cpu: CGFloat = 60
     static let disk: CGFloat = 80
-    static let action: CGFloat = 22
+    static let action: CGFloat = 84
 }
 
 @MainActor
@@ -236,6 +236,10 @@ struct RowModel: Equatable, Sendable {
     /// Nil where there is no checkbox.
     var isChecked: Bool?
     var canQuit: Bool
+    /// Apps say Quit; helpers and background processes say Stop.
+    var isApp: Bool
+    /// Idle or left behind: the button stands out.
+    var isSuggested: Bool
 
     init(
         group: ProcessGroup, status: ActivityStatus?, largest: Double, isExpanded: Bool, isChecked: Bool?, canQuit: Bool
@@ -252,6 +256,8 @@ struct RowModel: Equatable, Sendable {
         self.isExpanded = isExpanded
         self.isChecked = isChecked
         self.canQuit = canQuit
+        isApp = group.kind == .app
+        isSuggested = group.isLeftBehind || (status?.isIdle ?? false)
 
         var parts: [String] = []
         switch status {
@@ -353,13 +359,14 @@ private struct GroupRow: View, Equatable {
     }
 
     private var quitButton: some View {
-        Button { if let group { monitor.requestQuit([group]) } } label: {
-            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+        let title = model.isApp ? "Quit" : "Stop"
+        return Button { if let group { monitor.requestQuit([group]) } } label: {
+            Label(title, systemImage: "xmark")
         }
-        .buttonStyle(.plain)
-        .help("Quit \(model.name)")
-        .accessibilityLabel("Quit \(model.name)")
-        .opacity(isHovered && model.canQuit ? 1 : 0)
+        .buttonStyle(RowActionStyle(isSuggested: model.isSuggested))
+        .help("\(title) \(model.name)")
+        .accessibilityLabel("\(title) \(model.name)")
+        .opacity(model.canQuit ? 1 : 0)
         .disabled(!model.canQuit)
     }
 
@@ -409,9 +416,9 @@ private struct ProcessRow: View {
             Text(Format.cpu(process.cpu)).frame(width: Column.cpu, alignment: .trailing)
             Text(Format.rate(process.disk)).frame(width: Column.disk, alignment: .trailing)
             Button { Monitor.shared.requestStop(process, in: group) } label: {
-                Image(systemName: "xmark.circle").foregroundStyle(.tertiary)
+                Label("Stop", systemImage: "xmark")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowActionStyle(isSuggested: false, isCompact: true))
             .help("Stop this process")
             .accessibilityLabel("Stop \(process.name)")
             .opacity(canStop ? 1 : 0)
@@ -434,5 +441,51 @@ private struct ProcessRow: View {
                 NSPasteboard.general.setString("\(process.pid)", forType: .string)
             }
         }
+    }
+}
+
+/// A row's Quit or Stop button: big enough to hit without aiming, labelled so it's clear what it does.
+struct RowActionStyle: ButtonStyle {
+    var isSuggested: Bool
+    var isCompact = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        RowActionBody(
+            label: configuration.label, isPressed: configuration.isPressed, isSuggested: isSuggested,
+            isCompact: isCompact)
+    }
+}
+
+@MainActor
+private struct RowActionBody<Content: View>: View {
+    let label: Content
+    let isPressed: Bool
+    let isSuggested: Bool
+    let isCompact: Bool
+    @State private var isHovered = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        label
+            .labelStyle(.titleAndIcon)
+            .font(isCompact ? .caption.weight(.semibold) : .callout.weight(.semibold))
+            .imageScale(.small)
+            .foregroundStyle(isSuggested ? Color.orange : Color.primary)
+            .frame(minWidth: isCompact ? 60 : 72, minHeight: isCompact ? 22 : 28)
+            .padding(.horizontal, 6)
+            .background(fill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(isSuggested ? Color.orange.opacity(0.45) : Color.secondary.opacity(0.25))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .scaleEffect(isPressed ? 0.96 : 1)
+            .animation(Motion.hover, value: isHovered)
+            .onHover { isHovered = $0 && isEnabled }
+    }
+
+    private var fill: Color {
+        let base = isSuggested ? Color.orange : Color.secondary
+        return base.opacity(isPressed ? 0.3 : isHovered ? 0.22 : isSuggested ? 0.14 : 0.1)
     }
 }
