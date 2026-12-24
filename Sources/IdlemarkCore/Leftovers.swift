@@ -33,6 +33,9 @@ public enum LibraryPlace: String, CaseIterable, Sendable {
 
     /// May hold things a person made, not just settings and downloads.
     var mayHoldDocuments: Bool { self == .containers || self == .groupContainers }
+
+    /// Where an app that's still in use may keep someone's work: Postgres keeps its databases in Application Support.
+    public var holdsAppData: Bool { mayHoldDocuments || self == .applicationSupport }
 }
 
 /// One file or folder an app keeps in the Library.

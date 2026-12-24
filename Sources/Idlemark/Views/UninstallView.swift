@@ -94,6 +94,10 @@ struct UninstallView: View {
 
     @ViewBuilder
     private var notes: some View {
+        if model.files.contains(where: { $0.place.holdsAppData && model.isChecked($0) }) {
+            note("externaldrive", "App data can include things you made, such as databases or projects. "
+                + "Untick it to keep it.")
+        }
         if app.isFromApple {
             note("apple.logo", "Apple's apps share files with macOS, so only the app itself is moved.")
         }

@@ -102,6 +102,17 @@ final class CleanerTests: XCTestCase {
         XCTAssertEqual(files.filter { !$0.isSuggested }.map(\.place), [.groupContainers])
     }
 
+    func testWhichFilesMayBeSomeonesWork() throws {
+        try install("Database", id: "com.acme.Database")
+        try write("Library/Application Support/Database/data")
+        try write("Library/Containers/com.acme.Database/x")
+        try write("Library/Caches/com.acme.Database/x")
+        try write("Library/Preferences/com.acme.Database.plist")
+        let files = LeftoverRules.files(of: try app("Database"), apps: apps(), home: home)
+        XCTAssertEqual(short(files.filter { $0.place.holdsAppData }),
+                       ["Application Support/Database", "Containers/com.acme.Database"])
+    }
+
     func testAppsThatShareFilesKeepThem() throws {
         try install("Paint", id: "com.acme.Paint")
         try install("Paint copy", id: "com.acme.Paint", in: "Applications/Old")
