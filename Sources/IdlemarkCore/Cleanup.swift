@@ -1,11 +1,13 @@
 import Foundation
 
 public enum CleanupCategory: Int, CaseIterable, Sendable {
-    case apps, developer, logs, installers
+    case apps, browsers, browsingData, developer, logs, installers
 
     public var title: String {
         switch self {
         case .apps: "App caches"
+        case .browsers: "Browser caches"
+        case .browsingData: "History and cookies"
         case .developer: "Developer caches"
         case .logs: "Logs"
         case .installers: "Installers in Downloads"
@@ -18,6 +20,8 @@ public enum CleanupMethod: Sendable {
     case deleteContents
     /// Move the item to the Trash, where it can be put back.
     case trash
+    /// Delete one browser file and the files that go with it. Not the Trash, because cookies are as good as passwords.
+    case deleteFiles
 }
 
 public struct CleanupItem: Identifiable, Equatable, Sendable {
@@ -124,7 +128,7 @@ public enum CleanupRules {
                 item.isSuggested = false
                 item.usedBy = nil
                 item.detail = "Only uv should clean this. Copy the command and run it in Terminal."
-            } else if item.method == .deleteContents, item.usedBy == nil {
+            } else if item.method == .deleteContents, item.command == nil, item.usedBy == nil {
                 item.usedBy = program(using: item.path, folder: folder, processes: processes)
             }
             return item
@@ -141,6 +145,9 @@ public enum CleanupRules {
 
     private static func listed(home: String, apps: [RunningApp]) -> [CleanupItem] {
         var items: [CleanupItem] = []
+
+        items += Browsers.browsingData(home: home, apps: apps)
+        if let docker = dockerDisk(home: home) { items.append(docker) }
 
         for rule in developerRules where isPlainFolder(home + "/" + rule.path) {
             items.append(CleanupItem(
@@ -194,6 +201,7 @@ public enum CleanupRules {
         guard !holdsLocalHistory(path) else { return [] }
         let lowered = name.lowercased()
         let toolName = developerCaches[lowered]
+        let browser = Browsers.owner(ofCache: name, vendor: vendor)
         let isCostly = costlyCaches.contains { lowered.contains($0) }
         let updateSuffix = [".shipit", "-updater"].first { lowered.hasSuffix($0) }
         let owner = String(name.dropLast(updateSuffix?.count ?? 0))
@@ -205,13 +213,29 @@ public enum CleanupRules {
             path: path,
             title: toolName ?? (updateSuffix == nil ? title : title + " update files"),
             detail: detail,
-            category: toolName != nil || isCostly ? .developer : .apps,
+            category: toolName != nil || isCostly ? .developer : browser != nil ? .browsers : .apps,
             method: .deleteContents,
             isSuggested: !isCostly,
-            usedBy: user(ofCache: name, vendor: vendor, apps: apps) ?? user(ofCache: owner, apps: apps),
-            bundleID: toolName == nil && owner.split(separator: ".").count > 2 ? owner : nil,
+            usedBy: user(ofCache: name, vendor: vendor, apps: apps) ?? user(ofCache: owner, apps: apps)
+                // Some browsers' cache folders carry their maker's name, such as BraveSoftware.
+                ?? browser.flatMap { browser in
+                    apps.first { $0.bundleID?.lowercased() == browser.bundleID.lowercased() }?.name
+                },
+            bundleID: browser?.bundleID
+                ?? (toolName == nil && owner.split(separator: ".").count > 2 ? owner : nil),
             isUpdateFiles: updateSuffix != nil
         )]
+    }
+
+    /// Docker keeps images, containers and volumes in one disk file, which only Docker can shrink safely.
+    static func dockerDisk(home: String) -> CleanupItem? {
+        let path = home + "/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw"
+        guard isPlainFile(path) else { return nil }
+        return CleanupItem(
+            path: path, title: "Docker images and containers",
+            detail: "Only Docker should clean this. Copy the command. It keeps your volumes.",
+            category: .developer, method: .deleteContents, isSuggested: false, command: "docker system prune",
+            bundleID: "com.docker.docker")
     }
 
     /// Finds an open app that a cache folder belongs to. Errs on the side of "in use".
@@ -277,6 +301,11 @@ public enum CleanupRules {
         return type == .typeDirectory
     }
 
+    static func isPlainFile(_ path: String) -> Bool {
+        let type = try? FileManager.default.attributesOfItem(atPath: path)[.type] as? FileAttributeType
+        return type == .typeRegular
+    }
+
     static func folders(in path: String) -> [String] {
         guard isPlainFolder(path) else { return [] }
         return ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [])
@@ -310,12 +339,21 @@ public enum Cleaner {
             }
             switch fresh.method {
             case .trash:
-                let url = URL(fileURLWithPath: item.path)
-                if (try? FileManager.default.trashItem(at: url, resultingItemURL: nil)) != nil {
+                if moveToTrash(item.path) {
                     outcome.trashed += item.size
                 } else {
                     outcome.skipped.append(item.title)
                 }
+            case .deleteFiles:
+                guard Browsers.mayDelete(item.path, home: home), isReallyInside(item.path, home: home) else {
+                    outcome.skipped.append(item.title)
+                    continue
+                }
+                for path in Browsers.companions(of: item.path) where CleanupRules.isPlainFile(path) {
+                    let size = FolderScanner.size(of: path)
+                    if (try? FileManager.default.removeItem(atPath: path)) != nil { outcome.freed += size }
+                }
+                if CleanupRules.isPlainFile(item.path) { outcome.skipped.append(item.title) }
             case .deleteContents:
                 guard CleanupRules.mayDeleteContents(of: item.path, home: home), isReallyInside(item.path, home: home)
                 else {
@@ -333,6 +371,10 @@ public enum Cleaner {
             }
         }
         return outcome
+    }
+
+    static func moveToTrash(_ path: String) -> Bool {
+        (try? FileManager.default.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)) != nil
     }
 
     /// False if any folder along the way is a link to somewhere else.

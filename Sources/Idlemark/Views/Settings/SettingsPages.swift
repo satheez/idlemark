@@ -208,10 +208,12 @@ struct MemorySettings: View {
 @MainActor
 struct StorageSettings: View {
     @AppStorage(PrefKey.largeFileMegabytes) private var largeFileMegabytes = 100
+    @AppStorage(PrefKey.duplicateMegabytes) private var duplicateMegabytes = 1
+    @AppStorage(PrefKey.projectDays) private var projectDays = 90
 
     var body: some View {
         SettingsPageView(page: .storage, subtitle: "What the Storage tab lists, and how Clean Up treats your files.") {
-            SettingsCard(title: "Large Files") {
+            SettingsCard(title: "Lists") {
                 SettingsRow(symbol: "doc.fill", tint: Color(red: 0.0, green: 0.55, blue: 0.75),
                             title: "List files bigger than", detail: "In your home folder.") {
                     Picker("List files bigger than", selection: $largeFileMegabytes) {
@@ -219,6 +221,27 @@ struct StorageSettings: View {
                         Text("250 MB").tag(250)
                         Text("500 MB").tag(500)
                         Text("1 GB").tag(1024)
+                    }
+                    .settingsMenu()
+                }
+                RowDivider()
+                SettingsRow(symbol: "doc.on.doc.fill", tint: Color(red: 0.56, green: 0.36, blue: 0.84),
+                            title: "Compare files bigger than", detail: "When looking for duplicates.") {
+                    Picker("Compare files bigger than", selection: $duplicateMegabytes) {
+                        Text("1 MB").tag(1)
+                        Text("10 MB").tag(10)
+                        Text("50 MB").tag(50)
+                    }
+                    .settingsMenu()
+                }
+                RowDivider()
+                SettingsRow(symbol: "hammer.fill", tint: Color(red: 0.91, green: 0.40, blue: 0.14),
+                            title: "Call a project old after", detail: "Then its build folders start ticked.") {
+                    Picker("Call a project old after", selection: $projectDays) {
+                        Text("1 month").tag(30)
+                        Text("3 months").tag(90)
+                        Text("6 months").tag(180)
+                        Text("1 year").tag(365)
                     }
                     .settingsMenu()
                 }
@@ -233,8 +256,8 @@ struct StorageSettings: View {
                             title: "Skips anything in use",
                             detail: "Items an open app is using are left alone until it quits.")
                 RowDivider()
-                SettingsRow(symbol: "trash.fill", tint: Color(white: 0.45), title: "Caches emptied, installers trashed",
-                            detail: "Caches and logs are emptied in place. Installers go to the Trash.")
+                SettingsRow(symbol: "trash.fill", tint: Color(white: 0.45), title: "Everything else goes to the Trash",
+                            detail: "Only caches, logs, history and cookies are deleted right away. Apps, leftovers, duplicates, build folders and installers can be put back.")
             }
         }
     }
@@ -295,7 +318,7 @@ struct AboutSettings: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Idlemark").font(.title.weight(.semibold))
                     Text(version).foregroundStyle(.secondary).textSelection(.enabled)
-                    Text("See what's using your Mac's memory and storage, and get it back.")
+                    Text("Memory, storage and apps: see what's using your Mac, and get it back.")
                         .foregroundStyle(.secondary)
                         .padding(.top, 2)
                 }

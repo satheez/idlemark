@@ -15,6 +15,8 @@ enum PrefKey {
     static let appearance = "appearance"
     static let globalShortcut = "globalShortcut"
     static let largeFileMegabytes = "largeFileMegabytes"
+    static let duplicateMegabytes = "duplicateMegabytes"
+    static let projectDays = "projectDays"
 }
 
 enum AppearanceChoice: String, CaseIterable, Identifiable {
@@ -51,6 +53,8 @@ enum Prefs {
             PrefKey.appearance: AppearanceChoice.system.rawValue,
             PrefKey.globalShortcut: false,
             PrefKey.largeFileMegabytes: 100,
+            PrefKey.duplicateMegabytes: 1,
+            PrefKey.projectDays: 90,
         ])
     }
 
@@ -59,6 +63,8 @@ enum Prefs {
     static var refreshSeconds: Int { max(1, UserDefaults.standard.integer(forKey: PrefKey.refreshSeconds)) }
     static var hiddenRefreshSeconds: Int { max(10, UserDefaults.standard.integer(forKey: PrefKey.hiddenRefreshSeconds)) }
     static var idleMinutes: Int { max(1, UserDefaults.standard.integer(forKey: PrefKey.idleMinutes)) }
+    static var duplicateMegabytes: Int { max(1, UserDefaults.standard.integer(forKey: PrefKey.duplicateMegabytes)) }
+    static var projectDays: Int { max(7, UserDefaults.standard.integer(forKey: PrefKey.projectDays)) }
     static var globalShortcut: Bool { UserDefaults.standard.bool(forKey: PrefKey.globalShortcut) }
 
     static var appearance: AppearanceChoice {

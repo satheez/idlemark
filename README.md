@@ -5,8 +5,8 @@
 <h1 align="center">Idlemark</h1>
 
 <p align="center">
-  See what's using your Mac's memory and storage, and get it back.<br>
-  Finds apps you've stopped using, helpers left running in the background, and caches you can safely clear.<br>
+  A complete cleaner for your Mac: memory, storage and apps in one place.<br>
+  Frees memory, clears caches, uninstalls apps with their leftovers, and finds duplicates and old build folders.<br>
   Free, small and private: no account, no tracking, no internet connection needed.
 </p>
 
@@ -32,7 +32,8 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
 - **One row per app.** Chrome's 40 helper processes show as one row called Google Chrome. Ten copies of the same background script show as one row marked `×10`.
 - **Finds what you aren't using.** Apps you haven't touched for a while, and helpers that editors and AI tools left running after they closed.
 - **Frees memory without guessing.** One list, one button. You see how much each line gives back and what happened to it.
-- **Clears space safely.** Caches, logs and old installers, with clear rules about what is never touched.
+- **Clears space safely.** Caches, logs, duplicates and old build folders, with clear rules about what is never touched.
+- **Uninstalls completely.** An app goes together with the files it keeps elsewhere, and you see each one first.
 - **Light on your Mac.** Readings come straight from the kernel. Hidden, Idlemark checks twice a minute and does almost nothing else.
 
 ## Features
@@ -51,10 +52,18 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
 ### Storage
 
 - How much space is free, and what the rest is used by.
-- **Clean Up:** app caches, developer caches (Xcode, npm, Homebrew and more), logs, and installers in Downloads. Select everything, one group, or only what's suggested.
+- **Clean Up:** app and browser caches, developer caches (Xcode, npm, Homebrew and more), logs, and installers in Downloads. Select everything, one group, or only what's suggested. Browser history and cookies are there too, but only if you tick them yourself.
+- **Duplicates:** identical files in Desktop, Documents, Downloads, Movies, Music and Pictures. One copy of each always stays.
+- **Projects:** `node_modules`, `vendor`, `Pods`, Python environments and build folders, with when you last worked on each project and what brings them back.
 - **Folders:** your home folder and Applications, largest first. Click a folder to go into it.
 - **Large Files:** everything over 100 MB in your home folder, or over a larger size you choose in Settings.
 - Files and folders you remove go to the Trash, so you can put them back.
+
+### Apps
+
+- **Installed:** every app with its size and when you last opened it. **Uninstall** also finds its settings, data and caches, and you choose what goes.
+- **Leftovers:** files from apps you've already deleted.
+- **Startup Items:** helpers that apps and tools start by themselves. Switch them off, or remove ones whose program is gone.
 
 ### Menu bar
 
@@ -144,8 +153,9 @@ Each release includes `SHA256SUMS.txt`. To compare, run `shasum -a 256 Idlemark-
 - **Memory** opens first. The header tells you whether memory is short. The list below shows what is using it, largest first.
 - Leave Idlemark open, or turn on **Settings → Open at login**. It needs to watch for a while before it can tell which apps are idle: 30 minutes by default.
 - Click **Free Up Memory** when your Mac feels slow. Untick anything you want to keep, then click the button.
-- Open **Storage** to see free space. **Clean Up** lists caches straight away. **Folders** and **Large Files** measure your disk when you ask. macOS asks before Idlemark can look in Desktop, Documents and Downloads. For a complete picture, allow **Full Disk Access** in System Settings.
-- **⌘1** and **⌘2** switch between Memory and Storage. **⇧⌘F** opens Free Up Memory. **⌘,** opens Settings.
+- Open **Apps** to uninstall something. The first time, macOS may ask you to allow Idlemark under **Privacy & Security → App Management**.
+- Open **Storage** to see free space. **Clean Up** lists caches straight away. **Duplicates**, **Projects**, **Folders** and **Large Files** search your disk when you ask. macOS asks before Idlemark can look in Desktop, Documents and Downloads. For a complete picture, allow **Full Disk Access** in System Settings.
+- **⌘1**, **⌘2** and **⌘3** switch between Memory, Storage and Apps. **⇧⌘F** opens Free Up Memory. **⌘,** opens Settings.
 - To choose what shows in the menu bar, open **Settings → Menu Bar**.
 
 ## Privacy
@@ -180,12 +190,36 @@ This is optional and the gain is usually small. It runs Apple's `memory_pressure
 
 `Sources/IdlemarkCore/Cleanup.swift` lists every place Idlemark may clean. The path is checked again just before deleting, and links are never followed.
 
-- Caches and logs are deleted for good. Installers, files and folders go to the Trash.
+- Caches, logs, browser history and cookies are deleted for good. Everything else goes to the Trash: apps, leftovers, duplicates, build folders, installers, files and folders.
 - Caches of open apps are skipped, and so are caches a program is running from.
 - uv's cache is never edited, because uv's documentation says only uv should. Idlemark shows its size and the command to clean it.
 - macOS's own caches are left alone, and so are JetBrains and Android Studio caches, because they hold Local History.
 - Caches that are costly to replace, such as Playwright browsers, Gradle and everything in `~/.cache`, start unticked.
-- App data in `~/Library`, hidden folders, and the insides of packages such as a Photos library can't be moved to the Trash from Idlemark.
+- Docker's disk file is never edited. Idlemark shows its size and Docker's own command to clear it.
+- History and cookies are cleared only while the browser is closed. Firefox keeps history and bookmarks in one file, so only its cookies are offered. Safari's data is protected by macOS, so use Safari's own **Clear History**.
+- In Folders and Large Files, app data in `~/Library`, hidden folders, and the insides of packages such as a Photos library can't be moved to the Trash from Idlemark.
+
+### Uninstalling and leftovers
+
+`Sources/IdlemarkCore/Leftovers.swift` decides which files belong to which app.
+
+- Files are matched by the app's identifier, such as `com.acme.app`. A folder with exactly the app's name counts too, unless the name is vague or another app could own it. Those are marked "found by name".
+- Files that another installed app uses are left out. If a second copy of the app is installed, all its files stay.
+- The app is moved first. If macOS refuses, none of its files are touched.
+- Apple's own apps can be moved, but their files are left alone. Files in the Mac's shared `/Library` need an administrator, so Idlemark only shows them.
+- A leftover has no installed app with its identifier, and no startup item that still works. It starts ticked only if it hasn't changed for 90 days, can't hold documents, and no other app from the same maker is installed.
+
+### Duplicates
+
+Files count as duplicates only if every byte is the same. Hidden folders, apps, photo libraries, code repositories and files that exist only in iCloud are skipped. Two names for one file on disk aren't duplicates. Before a copy is moved, it's compared once more with the one that stays.
+
+### Projects
+
+A folder is listed only if the file that describes it is there, such as `package.json` next to `node_modules`. Folders kept in git are skipped, and so are projects a program is running from. A project starts ticked if it hasn't changed for three months (adjustable) and a lock file or its build tool brings the same folders back.
+
+### Startup items
+
+Idlemark reads the `LaunchAgents` and `LaunchDaemons` folders and leaves out macOS's own. Switching an item off uses `launchctl disable`, so its file stays and you can switch it on again. Items macOS runs for the whole Mac need an administrator, so they're only shown. Apps can also register with macOS directly. Only System Settings can list those, so there's a button to open it.
 
 ### Staying light
 
@@ -196,8 +230,10 @@ While its window or panel is visible, Idlemark reads the whole-Mac figures every
 - Memory for macOS's own processes comes from `ps` and can differ from Activity Monitor. Disk traffic isn't available for them.
 - Network and GPU use per app aren't shown.
 - Without Full Disk Access, some folders can't be measured.
-- Files that share storage on disk (APFS clones) are counted once each, so folder sizes can add up to more than is really used.
-- It can't go on the Mac App Store, because sandboxed apps can't see other apps' memory.
+- Files that share storage on disk (APFS clones) are counted once each, so folder sizes can add up to more than is really used, and removing a duplicate made with Finder's Duplicate may free less than it says.
+- Leftovers under 500 KB aren't listed, and neither are ones whose name doesn't say which app they came from.
+- There's no malware scanner. macOS has its own, and a weak one gives false confidence.
+- It can't go on the Mac App Store, because sandboxed apps can't see other apps' memory or files.
 
 ## Build from source
 
@@ -225,9 +261,9 @@ Every push is built and tested on GitHub. The build also starts Idlemark with sa
 ### Project layout
 
 ```
-Sources/IdlemarkCore       grouping, idle rules, naming, scanning, cleanup rules (unit-tested)
-Sources/Idlemark/Engine    kernel readings, sampling loop, quitting, storage state
-Sources/Idlemark/Views     window, lists, Free Up Memory, menu bar panel, settings
+Sources/IdlemarkCore       grouping, idle rules, scanning, and every rule about what may be removed (unit-tested)
+Sources/Idlemark/Engine    kernel readings, sampling loop, quitting, storage and app state
+Sources/Idlemark/Views     window, lists, uninstalling, Free Up Memory, menu bar panel, settings
 Sources/Idlemark/Support   screenshot tour with sample data
 Resources                  Info.plist, logo, icon
 scripts                    build-app.sh, make-icon.py
