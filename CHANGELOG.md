@@ -2,6 +2,29 @@
 
 All notable changes to Idlemark. Versions follow [semantic versioning](https://semver.org).
 
+## 2.0.0 – Unreleased
+
+Idlemark is now a complete cleaner: it uninstalls apps, finds what deleted ones left behind, and covers duplicates, old projects, browser data and startup items.
+
+### Apps (new)
+
+- **Installed:** every app with its size and when you last opened it. Uninstall shows the app and each of its files in your Library, with a tick for each. Apps you haven't opened for six months stand out.
+- **Leftovers:** files from apps that aren't on this Mac any more. Only old ones that nothing else could be using start ticked.
+- **Startup Items:** what starts by itself, and whether it's running. Switch your own items off and on, and remove ones whose program is gone.
+- **⌘3** opens Apps.
+
+### Storage
+
+- **Duplicates:** finds identical files by comparing every byte. One copy of each always stays, and each copy is compared again before it's moved.
+- **Projects:** finds `node_modules`, `vendor`, `Pods`, Python environments and build folders in projects you haven't worked on lately. Anything kept in git is skipped.
+- **Clean Up** lists browser caches on their own, and history and cookies for Chrome, Edge, Brave, Vivaldi, Arc and Chromium, plus cookies for Firefox. These are never ticked for you, and Select All leaves them out.
+- **Clean Up** shows how much space Docker uses, with the command that clears it.
+- Brave's cache is now recognized as in use while Brave is open.
+
+### Settings
+
+- Storage: the smallest file to compare for duplicates, and when a project counts as old.
+
 ## 1.1.2 – 2026-12-23
 
 ### Settings

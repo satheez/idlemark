@@ -19,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.1.2</string>
+	<string>2.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>4</string>
+	<string>5</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
@@ -29,11 +29,11 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>Idlemark measures how much space your files take. Nothing leaves your Mac.</string>
+	<string>Idlemark measures your files, and compares them when you look for duplicates. Nothing leaves your Mac.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>Idlemark measures how much space your files take. Nothing leaves your Mac.</string>
+	<string>Idlemark measures your files, and compares them when you look for duplicates. Nothing leaves your Mac.</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>Idlemark measures how much space your files take. Nothing leaves your Mac.</string>
+	<string>Idlemark measures your files, and compares them when you look for duplicates. Nothing leaves your Mac.</string>
 	<key>NSSupportsAutomaticTermination</key>
 	<false/>
 	<key>NSHumanReadableCopyright</key>

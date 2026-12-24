@@ -4,7 +4,7 @@ import Observation
 import SwiftUI
 
 enum StoragePage: String, CaseIterable, Identifiable {
-    case cleanUp, folders, files
+    case cleanUp, duplicates, projects, folders, files
     var id: String { rawValue }
 }
 
@@ -55,7 +55,7 @@ final class StorageModel {
         checkCleanup()
     }
 
-    private func refreshVolume() {
+    func refreshVolume() {
         guard !isDemo else { return }
         let keys: Set<URLResourceKey> = [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
         guard let values = try? URL(fileURLWithPath: home).resourceValues(forKeys: keys) else { return }
@@ -79,7 +79,8 @@ final class StorageModel {
                     return item
                 }
             }.value
-            items = found.filter { $0.size >= Self.smallestItem }
+            // History and cookies are listed whatever their size: they aren't cleared for the space.
+            items = found.filter { $0.size >= Self.smallestItem || $0.category == .browsingData }
                 .sorted { $0.size > $1.size }
                 .map { Self.namedAfterApp($0) }
             let ids = Set(items.map(\.id))
@@ -106,7 +107,10 @@ final class StorageModel {
         var item = item
         if let id = item.bundleID, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
             let name = url.deletingPathExtension().lastPathComponent
-            item.title = item.isUpdateFiles ? name + " update files" : name
+            // "Chrome history" and "Docker images and containers" already say what they are.
+            if item.category == .apps || item.category == .browsers {
+                item.title = item.isUpdateFiles ? name + " update files" : name
+            }
             item.appPath = url.path
         } else if item.category == .apps {
             let path = "/Applications/\(item.title).app"
@@ -146,6 +150,20 @@ final class StorageModel {
             parts.append("Skipped \(outcome.skipped.formatted(.list(type: .and))), in use or protected by macOS.")
         }
         return parts.isEmpty ? "There was nothing left to clean." : parts.joined(separator: " ")
+    }
+
+    /// For lists whose items all go to the Trash.
+    static func trashSummary(_ outcome: Cleaner.Outcome, reason: String) -> String {
+        var parts: [String] = []
+        if outcome.trashed > 0 {
+            parts.append("Moved \(Format.disk(outcome.trashed)) to the Trash. Empty it to get the space back.")
+        }
+        if !outcome.skipped.isEmpty {
+            var names = Array(outcome.skipped.prefix(3))
+            if outcome.skipped.count > 3 { names.append("\(outcome.skipped.count - 3) more") }
+            parts.append("Skipped \(names.formatted(.list(type: .and))), \(reason).")
+        }
+        return parts.isEmpty ? "There was nothing left to move." : parts.joined(separator: " ")
     }
 
     // MARK: - Folders and files

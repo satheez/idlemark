@@ -2,7 +2,7 @@ import AppKit
 import IdlemarkCore
 import SwiftUI
 
-/// The window: Memory or Storage, switched in the toolbar.
+/// The window: Memory, Storage or Apps, switched in the toolbar.
 @MainActor
 struct MainView: View {
     @Bindable private var monitor = Monitor.shared
@@ -13,6 +13,7 @@ struct MainView: View {
                 switch monitor.section {
                 case .memory: MemoryView().transition(.opacity)
                 case .storage: StorageView().transition(.opacity)
+                case .apps: AppsView().transition(.opacity)
                 }
             }
             .animation(Motion.snappy, value: monitor.section)
@@ -24,10 +25,11 @@ struct MainView: View {
                     Picker("Section", selection: $monitor.section) {
                         Text("Memory").tag(AppSection.memory)
                         Text("Storage").tag(AppSection.storage)
+                        Text("Apps").tag(AppSection.apps)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
-                    .frame(width: 180)
+                    .frame(width: 250)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button { WindowOpener.showSettings() } label: { Label("Settings", systemImage: "gearshape") }

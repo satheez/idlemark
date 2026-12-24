@@ -60,6 +60,26 @@ enum ScreenshotTour {
         await capture(window, as: "storage-folders-dark.png", in: folder)
         StorageModel.shared.page = .files
         await capture(window, as: "storage-files-dark.png", in: folder)
+        StorageModel.shared.page = .projects
+        await capture(window, as: "storage-projects-dark.png", in: folder)
+        NSApp.appearance = NSAppearance(named: .aqua)
+        StorageModel.shared.page = .duplicates
+        await capture(window, as: "storage-duplicates-light.png", in: folder)
+
+        // Apps: installed, light, with the uninstall sheet over it, then leftovers and startup items, dark.
+        monitor.section = .apps
+        AppsModel.shared.page = .installed
+        await capture(window, as: "apps-light.png", in: folder)
+        DemoData.showUninstall()
+        try? await Task.sleep(for: .seconds(1))
+        await captureArea(of: window, as: "uninstall-light.png", in: folder)
+        AppsModel.shared.target = nil
+        try? await Task.sleep(for: .seconds(1))
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+        AppsModel.shared.page = .startup
+        await capture(window, as: "startup-dark.png", in: folder)
+        AppsModel.shared.page = .leftovers
+        await capture(window, as: "leftovers-dark.png", in: folder)
         window.orderOut(nil)
 
         // The menu bar panel.
@@ -202,6 +222,8 @@ private enum DemoData {
     static func load() {
         loadMemory()
         loadStorage()
+        loadFinders()
+        loadApps()
     }
 
     // MARK: - Memory
@@ -334,7 +356,7 @@ private enum DemoData {
         let items: [CleanupItem] = [
             .sample(path: cache + "com.apple.Safari", title: "Safari", detail: made, category: .apps, isSuggested: true,
                     usedBy: "Safari", appPath: "/Applications/Safari.app", size: 1_140 * mb),
-            .sample(path: cache + "Google/Chrome", title: "Google Chrome", detail: made, category: .apps,
+            .sample(path: cache + "Google/Chrome", title: "Google Chrome", detail: made, category: .browsers,
                     isSuggested: true, size: 1_820 * mb),
             .sample(path: cache + "com.spotify.client", title: "Spotify", detail: made, category: .apps,
                     isSuggested: true, size: 1_260 * mb),
@@ -343,6 +365,12 @@ private enum DemoData {
             .sample(path: cache + "com.tinyspeck.slackmacgap.ShipIt", title: "Slack update files",
                     detail: "Downloaded app updates. Fetched again when needed.", category: .apps, isSuggested: true,
                     size: 410 * mb),
+            .sample(path: home + "/Library/Application Support/Google/Chrome/Default/History", title: "Chrome history",
+                    detail: "Pages you visited. If the browser syncs, they may come back.", category: .browsingData,
+                    method: .deleteFiles, isSuggested: false, size: 48 * mb),
+            .sample(path: home + "/Library/Application Support/Google/Chrome/Default/Cookies", title: "Chrome cookies",
+                    detail: "Signs you out of websites.", category: .browsingData, method: .deleteFiles,
+                    isSuggested: false, size: 6 * mb),
             .sample(path: home + "/Library/Developer/Xcode/DerivedData", title: "Xcode build files",
                     detail: "Made again the next time you build.", category: .developer, isSuggested: true,
                     size: 7_640 * mb),
@@ -392,5 +420,121 @@ private enum DemoData {
 
         StorageModel.shared.showDemo(
             total: 994 * gb, available: 212 * gb, items: items, root: root, folder: homeNode, largeFiles: largeFiles)
+    }
+
+    // MARK: - Duplicates and projects
+
+    private static func daysAgo(_ days: Double) -> Date { Date(timeIntervalSinceNow: -days * 86_400) }
+
+    private static func loadFinders() {
+        let home = NSHomeDirectory()
+        let mb: UInt64 = 1_000_000
+
+        func copies(_ size: UInt64, _ files: (String, Double)...) -> DuplicateGroup {
+            DuplicateGroup(
+                files: files.map { DuplicateFile(path: home + "/" + $0.0, created: daysAgo($0.1)) }, size: size)
+        }
+        DuplicatesModel.shared.showDemo([
+            copies(3_480 * mb, ("Movies/Product demo.mov", 210), ("Desktop/Product demo copy.mov", 190)),
+            copies(412 * mb, ("Documents/Archive/Photos 2019.zip", 900), ("Downloads/Photos 2019.zip", 320),
+                   ("Downloads/Photos 2019 (1).zip", 318)),
+            copies(96 * mb, ("Documents/Course/Workbook.pdf", 400), ("Downloads/Workbook.pdf", 402)),
+            copies(38 * mb, ("Music/Podcast/Intro.wav", 150), ("Desktop/Intro 2.wav", 60)),
+        ])
+
+        func project(_ name: String, _ days: Double, usedBy: String? = nil, _ folders: (String, String, UInt64)...)
+            -> CodeProject
+        {
+            let path = home + "/code/" + name
+            return CodeProject(
+                path: path,
+                folders: folders.map { BuildFolder(path: path + "/" + $0.0, restore: $0.1, size: $0.2 * mb) },
+                lastWorkedOn: daysAgo(days), usedBy: usedBy)
+        }
+        ProjectsModel.shared.showDemo([
+            project("photo-app", 160, ("target", "cargo build", 4_120)),
+            project("travel-app", 240, ("build", "a Flutter build", 1_890), (".dart_tool", "flutter pub get", 210),
+                    ("ios/Pods", "pod install", 640)),
+            project("site", 0.1, usedBy: "node · next", ("node_modules", "npm install", 1_260),
+                    (".next", "the next build", 480)),
+            project("shop", 130, ("node_modules", "pnpm install", 910), ("api/vendor", "composer install", 180)),
+            project("notebooks", 12, (".venv", "a new Python environment", 860)),
+            project("old-portfolio", 700, ("node_modules", "yarn install", 540)),
+        ])
+    }
+
+    // MARK: - Apps
+
+    private static func loadApps() {
+        let home = NSHomeDirectory()
+        let mb: UInt64 = 1_000_000
+
+        func app(_ name: String, _ path: String, _ version: String, _ days: Double, _ size: UInt64) -> InstalledApp {
+            InstalledApp(
+                path: path, name: name, bundleID: "demo." + name, version: version, lastUsed: daysAgo(days),
+                size: size * mb)
+        }
+        let system = "/System/Applications/"
+        let apps = [
+            app("Photos", system + "Photos.app", "11.0", 0.1, 4_210),
+            app("Music", system + "Music.app", "1.6", 0.4, 1_840),
+            app("Freeform", system + "Freeform.app", "4.0", 230, 1_120),
+            app("Podcasts", system + "Podcasts.app", "1.1", 410, 860),
+            app("Maps", system + "Maps.app", "3.0", 9, 610),
+            app("Books", system + "Books.app", "8.0", 260, 420),
+            app("Notes", system + "Notes.app", "4.13", 0.2, 240),
+            app("Chess", system + "Chess.app", "3.18", 640, 96),
+        ]
+
+        func leftover(_ id: String, _ days: Double, sharesMaker: Bool = false, _ files: (LibraryPlace, UInt64)...)
+            -> Leftover
+        {
+            Leftover(
+                identifier: id,
+                files: files.map { LeftoverFile(path: "\(home)/Library/\($0.0.rawValue)/\(id)", place: $0.0, size: $0.1 * mb) },
+                lastChanged: daysAgo(days), sharesMaker: sharesMaker)
+        }
+        let leftovers = [
+            leftover("com.example.VideoEditor", 420, (.applicationSupport, 2_140), (.caches, 310), (.preferences, 1)),
+            leftover("org.example.Notebook", 260, (.containers, 640), (.preferences, 1)),
+            leftover("io.example.chat", 190, (.applicationSupport, 380), (.httpStorages, 4), (.savedState, 1)),
+            leftover("com.example.Player", 33, (.caches, 120)),
+            leftover("com.example.photo-tools", 510, sharesMaker: true, (.applicationSupport, 86)),
+        ]
+        AppsModel.shared.showDemo(apps: apps, files: [], leftovers: leftovers)
+
+        func agent(
+            _ label: String, _ program: String, _ timing: StartupItem.Timing, scope: StartupItem.Scope = .user,
+            missing: Bool = false, on: Bool = true, running: Bool = false
+        ) -> StartupItem {
+            let folder = scope == .user ? home + "/Library/LaunchAgents/"
+                : scope == .everyone ? "/Library/LaunchAgents/" : "/Library/LaunchDaemons/"
+            return StartupItem(
+                plist: folder + label + ".plist", label: label, program: program, scope: scope, timing: timing,
+                isProgramMissing: missing, isOn: on, isRunning: running)
+        }
+        StartupModel.shared.showDemo([
+            agent("homebrew.mxcl.postgresql@17", "/opt/homebrew/opt/postgresql@17/bin/postgres", .alwaysRunning, running: true),
+            agent("com.example.chat.updater", "/Applications/Chat.app/Contents/MacOS/updater", .every(3600), missing: true),
+            agent("com.example.backup", "/usr/local/bin/backup-notes", .scheduled),
+            agent("com.example.sync", "/usr/local/bin/photo-sync", .atLogin, on: false),
+            agent("com.example.tablet", "/Library/Tablet/tablet-driver", .atLogin, scope: .everyone, running: true),
+            agent("com.example.vpn.helper", "/Library/PrivilegedHelperTools/vpn-helper", .onDemand, scope: .system),
+        ])
+    }
+
+    static func showUninstall() {
+        guard let app = AppsModel.shared.apps.first(where: { $0.name == "Freeform" }) else { return }
+        let library = NSHomeDirectory() + "/Library/"
+        let mb: UInt64 = 1_000_000
+        AppsModel.shared.showDemoSheet(app, files: [
+            LeftoverFile(path: library + "Containers/com.example.Freeform", place: .containers, size: 312 * mb),
+            LeftoverFile(path: library + "Application Support/Freeform", place: .applicationSupport,
+                         isMatchedByName: true, size: 148 * mb),
+            LeftoverFile(path: library + "Caches/com.example.Freeform", place: .caches, size: 64 * mb),
+            LeftoverFile(path: library + "Group Containers/group.com.example.Freeform", place: .groupContainers,
+                         isSuggested: false, size: 12 * mb),
+            LeftoverFile(path: library + "Preferences/com.example.Freeform.plist", place: .preferences, size: 24_000),
+        ])
     }
 }
