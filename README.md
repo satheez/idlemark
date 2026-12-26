@@ -118,7 +118,13 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
 
 ## Install
 
-Download the latest version from the [Releases page](https://github.com/satheez/idlemark/releases/latest).
+Download the latest version from the [Releases page](https://github.com/satheez/idlemark/releases/latest), or install it with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask satheez/tap/idlemark
+```
+
+With Homebrew, carry on from step 3 below.
 
 Needs **macOS 14 Sonoma or later**. Works on Apple silicon and Intel Macs.
 
