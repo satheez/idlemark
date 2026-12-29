@@ -95,6 +95,35 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
   </tr>
 </table>
 
+### Storage
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/storage-cleanup-light.png" alt="The Storage Clean Up list: app and browser caches, with sizes and ticks"><br><sub>Clean Up, grouped and sized</sub></td>
+    <td width="50%"><img src="docs/images/storage-duplicates-light.png" alt="The Duplicates list: each group of identical files, with the copy that stays marked"><br><sub>Duplicates, and the copy that stays</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/storage-projects-dark.png" alt="The Projects list: build folders, when each project was last worked on and what brings them back"><br><sub>Build folders of projects you've stopped working on</sub></td>
+    <td><img src="docs/images/storage-folders-dark.png" alt="The Folders view, showing the largest folders in the home folder"><br><sub>What takes up space, folder by folder</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/images/storage-files-dark.png" width="50%" alt="The Large Files list"><br><sub>Every large file in your home folder</sub></td>
+  </tr>
+</table>
+
+### Apps
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/apps-light.png" alt="The Installed list: every app with its version, when it was last opened, its size and an Uninstall button"><br><sub>Every app, and when you last opened it</sub></td>
+    <td width="50%"><img src="docs/images/uninstall-light.png" alt="The Uninstall sheet: the app and each of its files, with sizes and ticks"><br><sub>Uninstall: you choose which files go with the app</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/leftovers-dark.png" alt="The Leftovers list: files from apps that are gone, with only the old ones ticked"><br><sub>Files from apps you've already deleted</sub></td>
+    <td><img src="docs/images/startup-dark.png" alt="The Startup Items list, with a switch for each of your own items"><br><sub>What starts by itself</sub></td>
+  </tr>
+</table>
+
 ### Menu bar
 
 <p align="center">
@@ -106,19 +135,6 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
   <tr>
     <td width="62%"><img src="docs/images/settings-menu-bar-dark.png" alt="Settings, Menu Bar page: a preview, the list of stats with switches, and style, value, label and color for the selected one"><br><sub>Choose what shows, in what order and how it looks</sub></td>
     <td width="38%" align="center"><img src="docs/images/menu-bar-dark.png" width="300" alt="The menu bar panel: memory status, the round Free Up button and the five largest apps"><br><sub>The menu bar panel</sub></td>
-  </tr>
-</table>
-
-### Storage
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/storage-cleanup-light.png" alt="The Storage Clean Up list: app caches, developer caches, logs and installers"><br><sub>Clean Up, grouped and sized</sub></td>
-    <td width="50%"><img src="docs/images/storage-folders-dark.png" alt="The Folders view, showing the largest folders in the home folder"><br><sub>What takes up space, folder by folder</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/storage-files-dark.png" alt="The Large Files list"><br><sub>Every large file in your home folder</sub></td>
-    <td></td>
   </tr>
 </table>
 
