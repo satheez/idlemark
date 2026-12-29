@@ -2,7 +2,7 @@
 
 All notable changes to Idlemark. Versions follow [semantic versioning](https://semver.org).
 
-## 2.0.0 – Unreleased
+## 2.0.0 – 2026-12-29
 
 Idlemark is now a complete cleaner: it uninstalls apps, finds what deleted ones left behind, and covers duplicates, old projects, browser data and startup items.
 
