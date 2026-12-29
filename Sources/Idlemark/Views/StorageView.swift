@@ -15,6 +15,8 @@ struct StorageView: View {
             Group {
                 switch model.page {
                 case .cleanUp: CleanUpList().transition(.opacity)
+                case .duplicates: DuplicatesPage().transition(.opacity)
+                case .projects: ProjectsPage().transition(.opacity)
                 case .folders: FolderList().transition(.opacity)
                 case .files: LargeFileList().transition(.opacity)
                 }
@@ -85,6 +87,8 @@ struct StorageView: View {
             }
             Picker("Show", selection: $model.page) {
                 Text("Clean Up").tag(StoragePage.cleanUp)
+                Text("Duplicates").tag(StoragePage.duplicates)
+                Text("Projects").tag(StoragePage.projects)
                 Text("Folders").tag(StoragePage.folders)
                 Text("Large Files").tag(StoragePage.files)
             }
@@ -148,7 +152,9 @@ struct StorageView: View {
     private var footer: some View {
         let checked = model.checkedItems
         let showsAction = model.page == .cleanUp && !model.items.isEmpty
-        if showsAction || model.notice != nil {
+        // Duplicates and Projects have their own.
+        let hasOwnFooter = model.page == .duplicates || model.page == .projects
+        if !hasOwnFooter, showsAction || model.notice != nil {
             FooterBar {
                 if model.isCleaning {
                     ProgressView().controlSize(.small)
@@ -188,6 +194,9 @@ struct StorageView: View {
         }
         if checked.contains(where: { $0.method == .trash }) {
             lines.append("Installers go to the Trash.")
+        }
+        if checked.contains(where: { $0.method == .deleteFiles }) {
+            lines.append("History and cookies are deleted for good. Deleting cookies signs you out of websites.")
         }
         return lines.joined(separator: "\n\n")
     }
@@ -250,7 +259,8 @@ private struct CleanUpList: View {
 
     private var selectionBar: some View {
         HStack(spacing: 12) {
-            checkAll("Select all", model.items)
+            // History and cookies have to be ticked on purpose.
+            checkAll("Select all", model.items.filter { $0.category != .browsingData })
             Spacer()
             if model.isChecking { ProgressView().controlSize(.small) }
             Button("Suggested Only") { model.checkSuggested() }
@@ -330,6 +340,8 @@ private struct CleanUpList: View {
     private func symbol(_ category: CleanupCategory) -> String {
         switch category {
         case .apps: "app.dashed"
+        case .browsers: "globe"
+        case .browsingData: "clock.arrow.circlepath"
         case .developer: "hammer"
         case .logs: "doc.text"
         case .installers: "shippingbox"
@@ -534,7 +546,7 @@ private struct StorageRow: View {
     }
 }
 
-private struct FinderButton: View {
+struct FinderButton: View {
     let path: String
 
     var body: some View {

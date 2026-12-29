@@ -9,7 +9,7 @@ enum ListFilter: String, CaseIterable, Identifiable {
 }
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case memory, storage
+    case memory, storage, apps
     var id: String { rawValue }
 }
 

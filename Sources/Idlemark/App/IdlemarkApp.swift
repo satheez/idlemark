@@ -40,6 +40,7 @@ private struct AppCommands: Commands {
         CommandGroup(after: .toolbar) {
             Button("Memory") { Monitor.shared.section = .memory }.keyboardShortcut("1")
             Button("Storage") { Monitor.shared.section = .storage }.keyboardShortcut("2")
+            Button("Apps") { Monitor.shared.section = .apps }.keyboardShortcut("3")
             Divider()
             Button("Free Up Memory…") { WindowOpener.showFreeUp() }.keyboardShortcut("f", modifiers: [.command, .shift])
             Divider()
