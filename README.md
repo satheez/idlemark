@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  Website: <a href="https://satheez.dev/apps/idlemark/">https://satheez.dev/apps/idlemark/</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/satheez/idlemark/releases/latest"><img src="https://img.shields.io/github/v/release/satheez/idlemark?label=download" alt="Latest release"></a>
   <a href="https://github.com/satheez/idlemark/actions/workflows/ci.yml"><img src="https://github.com/satheez/idlemark/actions/workflows/ci.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14 or later">
@@ -127,7 +131,13 @@ Activity Monitor lists hundreds of processes and leaves you to work out what the
 
 ## Install
 
-Download the latest version from the [Releases page](https://github.com/satheez/idlemark/releases/latest).
+Download the latest version from the [Releases page](https://github.com/satheez/idlemark/releases/latest), or install it with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask satheez/tap/idlemark
+```
+
+With Homebrew, carry on from step 3 below.
 
 Needs **macOS 14 Sonoma or later**. Works on Apple silicon and Intel Macs.
 
